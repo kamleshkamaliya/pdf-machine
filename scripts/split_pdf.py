@@ -1,69 +1,100 @@
 import sys
 import os
-import fitz  # PyMuPDF library
+import re
+import pymupdf as fitz
 
-def split_pdf(input_path, output_dir, mode, range_str=None):
-    try:
-        # PDF Load karo
-        doc = fitz.open(input_path)
+MAX_PAGES = 500
+MAX_OUTPUT_SIZE = 100 * 1024 * 1024
+
+
+def split_pdf(input_path, output_dir, mode, range_str=""):
+    os.makedirs(output_dir, exist_ok=True)
+    total_output_size = 0
+
+    # Open the source PDF
+    with fitz.open(input_path) as doc:
+        if doc.needs_pass:
+            raise ValueError("Password-protected PDF.")
+
         total_pages = len(doc)
-        
-        # Output folder check
-        if not os.path.exists(output_dir):
-            os.makedirs(output_dir)
 
-        print(f"DEBUG: Processing {total_pages} pages in mode '{mode}'")
+        if total_pages == 0:
+            raise ValueError("PDF contains no pages.")
 
-        # --- MODE 1: SPLIT ALL PAGES ---
-        if mode == 'all':
-            for i in range(total_pages):
-                # New PDF banao
-                new_doc = fitz.open()
-                # Page Insert karo (Ye data preserve karta hai)
-                new_doc.insert_pdf(doc, from_page=i, to_page=i)
-                
-                output_path = os.path.join(output_dir, f"page_{i + 1}.pdf")
+        # Save selected pages and enforce output limits
+        def save_pages(start, end, filename):
+            nonlocal total_output_size
+
+            output_path = os.path.join(output_dir, filename)
+
+            with fitz.open() as new_doc:
+                new_doc.insert_pdf(
+                    doc,
+                    from_page=start - 1,
+                    to_page=end - 1
+                )
                 new_doc.save(output_path)
-                new_doc.close()
 
-        # --- MODE 2: EXTRACT RANGE ---
-        elif mode == 'range' and range_str:
-            try:
-                parts = range_str.split('-')
-                start = int(parts[0])
-                end = int(parts[1]) if len(parts) > 1 else start
-                
-                if start < 1: start = 1
-                if end > total_pages: end = total_pages
-                if start > end: start, end = end, start
-            except:
-                print("ERROR: Invalid Range")
-                sys.exit(1)
+            total_output_size += os.path.getsize(output_path)
 
-            new_doc = fitz.open()
-            # fitz 0-index use karta hai, isliye -1 kiya
-            new_doc.insert_pdf(doc, from_page=start-1, to_page=end-1)
-            
-            output_path = os.path.join(output_dir, f"extracted_{start}-{end}.pdf")
-            new_doc.save(output_path)
-            new_doc.close()
+            if total_output_size > MAX_OUTPUT_SIZE:
+                raise ValueError("Output size limit exceeded.")
 
-        doc.close()
-        print("SUCCESS")
+        # Split every page into a separate PDF
+        if mode == "all":
+            if total_pages > MAX_PAGES:
+                raise ValueError("Page limit exceeded.")
 
-    except Exception as e:
-        print(f"ERROR: {e}")
-        sys.exit(1)
+            for page in range(1, total_pages + 1):
+                save_pages(page, page, f"page_{page}.pdf")
+
+        # Extract a selected page range
+        elif mode == "range":
+            if not re.fullmatch(
+                r"[1-9]\d{0,5}(-[1-9]\d{0,5})?",
+                range_str
+            ):
+                raise ValueError("Invalid page range.")
+
+            parts = range_str.split("-")
+            start = int(parts[0])
+            end = int(parts[-1])
+
+            if not 1 <= start <= end <= total_pages:
+                raise ValueError("Page range out of bounds.")
+
+            if end - start + 1 > MAX_PAGES:
+                raise ValueError("Page limit exceeded.")
+
+            save_pages(
+                start,
+                end,
+                f"extracted_{start}-{end}.pdf"
+            )
+
+        else:
+            raise ValueError("Invalid split mode.")
+
+    print("SUCCESS")
+
 
 if __name__ == "__main__":
-    # Python arguments read karo
-    if len(sys.argv) < 4:
-        print("Usage: python3 split_pdf.py input.pdf output_dir mode [range]")
+    try:
+        # Validate command-line arguments
+        if len(sys.argv) < 4:
+            raise ValueError("Missing arguments.")
+
+        input_path = sys.argv[1]
+        output_dir = sys.argv[2]
+        mode = sys.argv[3]
+        range_str = sys.argv[4] if len(sys.argv) > 4 else ""
+
+        split_pdf(input_path, output_dir, mode, range_str)
+
+    except ValueError:
+        print("ERROR: Invalid input or processing limit.")
+        sys.exit(2)
+
+    except Exception:
+        print("ERROR: PDF processing failed.")
         sys.exit(1)
-
-    input_f = sys.argv[1]
-    output_d = sys.argv[2]
-    mode_arg = sys.argv[3]
-    range_arg = sys.argv[4] if len(sys.argv) > 4 else None
-
-    split_pdf(input_f, output_d, mode_arg, range_arg)
