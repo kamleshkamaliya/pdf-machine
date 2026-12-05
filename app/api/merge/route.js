@@ -1,87 +1,156 @@
 import { NextResponse } from 'next/server';
-import { writeFile, readFile, unlink } from 'fs/promises';
+import { writeFile, readFile, mkdtemp, rm } from 'fs/promises';
 import path from 'path';
-import { exec } from 'child_process';
-import util from 'util';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 import os from 'os';
 
-// Exec ko promise banate hain taaki await use kar sakein
-const execPromise = util.promisify(exec);
+export const runtime = 'nodejs';
+
+const execFilePromise = promisify(execFile);
+const MAX_FILES = 20;
+const MAX_TOTAL_SIZE = 50 * 1024 * 1024;
+
+const options = {
+  timeout: 60000,
+  maxBuffer: 2 * 1024 * 1024,
+};
 
 export async function POST(req) {
-  // Temporary folder ka rasta (Mac/Linux/Windows sabke liye)
-  const tempDir = os.tmpdir();
-  
-  // Safai ke liye list (files to delete)
-  const cleanupFiles = [];
+  let tempDir;
 
   try {
     const formData = await req.formData();
     const files = formData.getAll('files');
 
-    if (files.length < 2) {
-      return NextResponse.json({ error: "Kam se kam 2 files chahiye" }, { status: 400 });
+    // Validate file count
+    if (files.length < 2 || files.length > MAX_FILES) {
+      return NextResponse.json(
+        { error: 'Please upload between 2 and 20 PDF files.' },
+        { status: 400 }
+      );
     }
 
-    // 1. Files ko Temp folder me save karna
+    // Validate uploaded files
+    if (files.some(file =>
+      typeof file === 'string' ||
+      typeof file.arrayBuffer !== 'function' ||
+      file.size === 0 ||
+      !file.name.toLowerCase().endsWith('.pdf')
+    )) {
+      return NextResponse.json(
+        { error: 'Only valid PDF files are allowed.' },
+        { status: 400 }
+      );
+    }
+
+    // Validate total upload size
+    const totalSize = files.reduce(
+      (total, file) => total + file.size, 0
+    );
+
+    if (totalSize > MAX_TOTAL_SIZE) {
+      return NextResponse.json(
+        { error: 'Total file size must not exceed 50 MB.' },
+        { status: 413 }
+      );
+    }
+
+    // Create an isolated temporary directory
+    tempDir = await mkdtemp(
+      path.join(os.tmpdir(), 'pdfmachine-merge-')
+    );
+
     const inputPaths = [];
-    
+
+    // Save and validate PDF files
     for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const bytes = await file.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-      
-      // File ka naam unique rakhenge
-      const fileName = `input_${Date.now()}_${i}.pdf`;
-      const filePath = path.join(tempDir, fileName);
-      
+      const buffer = Buffer.from(
+        await files[i].arrayBuffer()
+      );
+
+      if (!buffer.subarray(0, 1024).includes('%PDF-')) {
+        return NextResponse.json(
+          { error: 'Invalid PDF file.' },
+          { status: 400 }
+        );
+      }
+
+      const filePath = path.join(tempDir, `input_${i}.pdf`);
       await writeFile(filePath, buffer);
       inputPaths.push(filePath);
-      cleanupFiles.push(filePath); // List me daal do delete karne ke liye
     }
 
-    // Output file ka path
-    const outputFileName = `merged_${Date.now()}.pdf`;
-    const outputPath = path.join(tempDir, outputFileName);
-    cleanupFiles.push(outputPath); // Isko bhi baad me hatana hai
+    const outputPath = path.join(tempDir, 'merged.pdf');
+    let engine = 'pdfcpu';
 
-    // 2. pdfcpu Command chalana (Server par)
-    // Command: pdfcpu merge "output.pdf" "in1.pdf" "in2.pdf"
-    const command = `pdfcpu merge "${outputPath}" ${inputPaths.map(p => `"${p}"`).join(' ')}`;
+    try {
+      // Use PDFCPU as the primary engine
+      await execFilePromise(
+        'pdfcpu',
+        ['merge', outputPath, ...inputPaths],
+        options
+      );
+    } catch (error) {
+      // Use QPDF for PDF validation errors
+      if (!/validation error|read and validate/i.test(
+        String(error.stderr || '')
+      )) {
+        throw error;
+      }
 
-    // Command run karo
-    await execPromise(command);
+      console.warn('[Merge] Trying QPDF fallback');
 
-    // 3. Bani hui file ko padhna (Read)
+      await rm(outputPath, { force: true });
+
+      const pageArgs = inputPaths.flatMap(
+        filePath => [filePath, '1-z']
+      );
+
+      await execFilePromise(
+        'qpdf',
+        ['--empty', '--pages', ...pageArgs, '--', outputPath],
+        options
+      );
+
+      engine = 'qpdf';
+    }
+
+    // Read the merged PDF
     const outputBuffer = await readFile(outputPath);
 
-    // Response bhejne se pehle Safai (Cleanup)
-    // Hum background me delete karenge (await nahi lagaya taaki user ko wait na karna pade)
-    cleanup(cleanupFiles);
+    if (outputBuffer.length === 0) {
+      throw new Error('Merged PDF is empty.');
+    }
 
-    // 4. File user ko wapas bhejo
+    console.info(`[Merge] Success using ${engine}`);
+
     return new NextResponse(outputBuffer, {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': 'attachment; filename="merged-document.pdf"',
+        'Cache-Control': 'no-store',
+        'X-Merge-Engine': engine,
       },
     });
-
   } catch (error) {
-    console.error("Merge Error:", error);
-    // Error aane par bhi safai zaroori hai
-    cleanup(cleanupFiles);
-    return NextResponse.json({ error: "Merge failed on server" }, { status: 500 });
-  }
-}
+    console.error('[Merge] Failed:', error.code || error.name);
 
-// Safai karne wala function
-async function cleanup(files) {
-  for (const file of files) {
-    try {
-      await unlink(file); // File delete command
-    } catch (err) {
-      // Agar file pehle hi hat gayi to ignore karo
+    return NextResponse.json(
+      { error: 'Merge failed. Please check your PDF files.' },
+      { status: 500 }
+    );
+  } finally {
+    // Remove temporary files
+    if (tempDir) {
+      try {
+        await rm(tempDir, {
+          recursive: true,
+          force: true,
+        });
+      } catch {
+        console.error('[Merge] Cleanup failed.');
+      }
     }
   }
 }
