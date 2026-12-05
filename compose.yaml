@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pdfmachine
+      POSTGRES_USER: pdfmachine
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Password required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+volumes:
+  postgres_data:

@@ -1,0 +1,12 @@
+.git
+node_modules
+.next
+venv
+.venv
+temp_ocr
+temp_split
+__pycache__
+.env*
+*.log
+*.bak
+test_sample.pdf

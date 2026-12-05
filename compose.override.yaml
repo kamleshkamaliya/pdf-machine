@@ -1,0 +1,12 @@
+services:
+  app:
+    image: pdfmachine-app:local
+    restart: unless-stopped
+    user: node
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://pdfmachine:${POSTGRES_PASSWORD}@db:5432/pdfmachine
+    ports:
+      - "127.0.0.1:5001:5001"
+    depends_on:
+      - db
