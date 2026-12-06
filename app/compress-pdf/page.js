@@ -246,14 +246,6 @@ export default function CompressPDFHub() {
 
   return (
     <>
-      <title>
-        Compress PDF Online | Reduce PDF Size | PDF MACHINE
-      </title>
-
-      <meta
-        name="description"
-        content="Compress PDF online using Strong Compression or Standard Optimization. Choose a target file size and compare actual savings."
-      />
 
       <main className="pt-15 pb-20 px-4 md:px-6 min-h-screen bg-slate-50/50 flex flex-col items-center">
 

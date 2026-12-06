@@ -67,10 +67,6 @@ export default function JpgToPdfPage() {
 
   return (
     <>
-      {/* 🌐 SEO METADATA - NEW */}
-      <title>JPG to PDF Online - Combine Images to PDF for Free | PDF MACHINE</title>
-      <meta name="description" content="Convert JPG, PNG, and other images to PDF online for free. Combine multiple images into one single PDF document securely and instantly." />
-      <meta name="keywords" content="jpg to pdf, images to pdf, png to pdf, convert image to pdf online, free pdf machine" />
 
       <div className="pt-15 md:pt-18 pb-20 px-4 md:px-6 relative w-full min-h-screen flex flex-col items-center bg-slate-50/50">
         

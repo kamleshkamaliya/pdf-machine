@@ -70,9 +70,6 @@ export default function MergePDF() {
   return (
     <>
       {/* 🌐 SEO METADATA SECTION */}
-      <title>Merge PDF Files Online - 100% Free & Secure | PDF Machine</title>
-      <meta name="description" content="Easily combine multiple PDF files into one single document with PDF Machine. No signup required, fast processing, and 100% secure file deletion." />
-      <meta name="keywords" content="merge pdf, combine pdf, online pdf merger, join pdf files, free pdf tools" />
 
       <div className="pt-15 md:pt-15 pb-20 px-4 md:px-6 min-h-screen w-full bg-[#F7F9FB] flex flex-col items-center">
         

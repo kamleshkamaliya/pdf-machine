@@ -2,8 +2,7 @@ import PdfToWordClient from "./PdfToWordClient";
 
 // Search engine metadata
 export const metadata = {
-  title:
-    "Free PDF to Word Converter | Convert PDF to DOCX Online",
+title: "PDF to Word Converter Online Free | PDF Machine",
 
   description:
     "Convert PDF to editable Word documents online for free. Supports standard PDF conversion and English OCR for scanned PDFs. No registration required.",
@@ -20,7 +19,7 @@ export const metadata = {
   ],
 
   alternates: {
-    canonical: "/pdf-to-word",
+    canonical: "https://pdfmachine.pro/pdf-to-word",
   },
 
   openGraph: {

@@ -1,15 +1,19 @@
 export const metadata = {
-  // Yahan maine title update kar diya hai
-  title: "Word to PDF Converter | PDF Machine",
-  description: "Convert Word documents (DOC, DOCX) to PDF instantly. Preserve original formatting, fonts, and images. Free, secure, and no registration required.",
-  keywords: "word to pdf, doc to pdf, docx to pdf, convert word to pdf, free pdf converter, PDF Machine",
+  title: "Word to PDF Converter Online Free | PDF Machine",
+  description:
+    "Convert Word documents in DOC and DOCX formats to PDF online for free. No software installation or registration required.",
+  alternates: {
+    canonical: "https://pdfmachine.pro/word-to-pdf",
+  },
+  openGraph: {
+    title: "Word to PDF Converter | PDF Machine",
+    description: "Convert Word documents into PDF files online.",
+    url: "https://pdfmachine.pro/word-to-pdf",
+    siteName: "PDF Machine",
+    type: "website",
+  },
 };
 
-// Ye part zaroori hai (Iske bina error aata hai "Not a React Component")
 export default function Layout({ children }) {
-  return (
-    <>
-      {children}
-    </>
-  );
+  return <>{children}</>;
 }

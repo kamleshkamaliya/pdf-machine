@@ -1,16 +1,17 @@
 import UnlockPDFClient from "./UnlockPDFClient";
 
 export const metadata = {
-  title: "Unlock PDF Online - Remove Password Protection | PDF Machine",
-  description: "Instantly remove passwords and restrictions from your PDF files. 100% secure, fast, and easy to use online PDF decrypter tool. No installation required.",
-  keywords: ["unlock pdf", "remove pdf password", "decrypt pdf", "pdf password remover online", "free pdf unlocker"],
+  title: "Unlock PDF Online - Remove PDF Password Free | PDF Machine",
+  description:
+    "Remove password protection from your PDF files online using the existing password. Free PDF unlocker with no registration required.",
   alternates: {
-    canonical: "/unlock-pdf",
+    canonical: "https://pdfmachine.pro/unlock-pdf",
   },
   openGraph: {
-    title: "Unlock PDF Online - Remove Password Protection",
-    description: "Forget your PDF password? Use PDF Machine to instantly remove encryption and restrictions securely.",
-    url: "/unlock-pdf",
+    title: "Unlock PDF Online for Free | PDF Machine",
+    description:
+      "Remove password protection from PDF documents you have permission to unlock.",
+    url: "https://pdfmachine.pro/unlock-pdf",
     siteName: "PDF Machine",
     locale: "en_US",
     type: "website",

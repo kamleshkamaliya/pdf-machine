@@ -224,14 +224,7 @@ export default function SplitPdfPage() {
 
   return (
     <>
-      <title>
-        Split PDF Online | Extract Pages | PDF MACHINE
-      </title>
 
-      <meta
-        name="description"
-        content="Split your PDF documents into separate pages instantly. Fast and secure."
-      />
 
       <div className="pt-15 md:pt-15 pb-20 px-4 md:px-6 relative w-full min-h-screen flex flex-col items-center bg-slate-50/50">
 
