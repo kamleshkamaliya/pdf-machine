@@ -51,8 +51,17 @@ export default function ChatPDFClient() {
         body: formData,
       });
 
-      if (!res.ok) throw new Error("Failed to process the PDF.");
-      const data = await res.json();
+     const data = await res.json().catch(() => null);
+
+if (!res.ok) {
+  throw new Error(
+    data?.error || "Failed to get an answer."
+  );
+}
+
+if (typeof data?.answer !== "string") {
+  throw new Error("AI returned an invalid response.");
+}
       
       setFileId(data.fileId); 
       setMessages([
@@ -143,7 +152,7 @@ export default function ChatPDFClient() {
                           <UploadCloud size={56} style={{ color: brandColor }} />
                       </div>
                       <p className="text-2xl text-slate-800 font-bold mb-3">Upload PDF to Chat</p>
-                      <p className="text-base text-slate-500 font-medium">Free AI Analysis (Max 10MB)</p>
+                      <p className="text-base text-slate-500 font-medium">Free AI Analysis · Daily Usage Limit Applies</p>
                     </div>
                     <input type="file" className="hidden" accept=".pdf" onChange={handleFileChange} />
                   </label>
@@ -339,7 +348,7 @@ export default function ChatPDFClient() {
           <ShieldCheck size={64} className="mx-auto mb-6 text-green-400" />
           <h2 className="text-3xl font-extrabold mb-6">Enterprise-Grade Security & Privacy</h2>
           <p className="text-slate-300 text-lg leading-relaxed mb-8">
-            Your documents contain sensitive information. When you use PDF Machine to chat with your files, the PDF is processed securely in RAM. Once your session ends, the text is completely wiped from our temporary servers. We never store, read, or train models on your private data.
+            PDF text is temporarily processed on our server. Relevant text and questions are sent to Cloudflare Workers AI to generate answers. Avoid uploading confidential or sensitive documents. Free AI usage is subject to a shared daily limit.
           </p>
         </div>
       </section>

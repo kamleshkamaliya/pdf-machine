@@ -65,3 +65,9 @@ model ApiTracker {
   // Ek mahine mein ek service ka ek hi record banega
   @@unique([service, month, year])
 }
+
+model AiDailyUsage {
+  day     String  @id
+  count   Int     @default(0)
+  blocked Boolean @default(false)
+}

@@ -1,3 +1,4 @@
+
 services:
   app:
     image: pdfmachine-app:local
@@ -6,6 +7,9 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://pdfmachine:${POSTGRES_PASSWORD}@db:5432/pdfmachine
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      AI_DAILY_REQUEST_LIMIT: ${AI_DAILY_REQUEST_LIMIT:-100}
     ports:
       - "127.0.0.1:5001:5001"
     depends_on:

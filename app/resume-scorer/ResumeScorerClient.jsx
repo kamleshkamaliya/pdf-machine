@@ -39,8 +39,17 @@ export default function ResumeScorerClient() {
         body: formData,
       });
 
-      if (!res.ok) throw new Error("Failed to analyze resume.");
-      const data = await res.json();
+  const data = await res.json().catch(() => null);
+
+if (!res.ok) {
+  throw new Error(
+    data?.error || "Failed to analyze resume."
+  );
+}
+
+if (!data || typeof data.overall_score !== "number") {
+  throw new Error("AI returned an invalid analysis.");
+}
       setResult(data);
     } catch (err) {
       setError(err.message);
@@ -94,7 +103,7 @@ export default function ResumeScorerClient() {
                               <UploadCloud className="text-red-500" size={40} />
                           </div>
                           <p className="text-xl text-slate-700 font-bold mb-2">Upload Resume PDF</p>
-                          <p className="text-sm text-slate-400 font-medium">Free ATS Scan (Max 5MB)</p>
+                          <p className="text-sm text-slate-400 font-medium">Free AI Resume Review (Max 5MB) · Daily Limit Applies</p>
                         </div>
                         <input type="file" className="hidden" accept=".pdf" onChange={handleFileChange} />
                       </label>
@@ -200,7 +209,7 @@ export default function ResumeScorerClient() {
                 <UploadCloud size={24} />
               </div>
               <h3 className="text-xl font-bold mb-3">1. Upload PDF</h3>
-              <p className="text-slate-500 leading-relaxed">Simply drag and drop your resume. We process the file securely in RAM and delete it immediately after analysis.</p>
+              <p className="text-slate-500 leading-relaxed">Upload a PDF resume for AI feedback. Extracted resume text is sent to Cloudflare Workers AI for analysis. Remove sensitive personal information before uploading.</p>
             </div>
             <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all">
               <div className="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center mb-6">
@@ -307,7 +316,7 @@ export default function ResumeScorerClient() {
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0 transition duration-300 group-open:-rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" /></svg>
                 </span>
               </summary>
-              <p className="mt-4 leading-relaxed text-slate-600">No. We prioritize your privacy. Your file is processed in real-time and is not stored on our servers after the session ends.</p>
+              <p className="mt-4 leading-relaxed text-slate-600"> Resume text is processed by our server and Cloudflare Workers AI to generate feedback. Avoid including sensitive personal information. </p>
             </details>
           </div>
         </div>
