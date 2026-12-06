@@ -1,437 +1,746 @@
+
 "use client";
 
-import { useState, useEffect } from "react";
-import { jsPDF } from "jspdf";
-import { Upload, FileText, Download, Loader2, CheckCircle, X, Zap, FileCheck, Info, AlertTriangle } from 'lucide-react';
+import { useState, useEffect, useRef } from "react";
+import {
+  Upload,
+  FileText,
+  Download,
+  Loader2,
+  CheckCircle,
+  X,
+  Zap,
+  ShieldCheck,
+  Info,
+  AlertTriangle,
+  SlidersHorizontal,
+  ArrowRight,
+  Target,
+} from "lucide-react";
+
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+
+const MODES = [
+  {
+    id: "low",
+    title: "Low",
+    subtitle: "Maximum Quality",
+    description: "Optimize PDF structure without reducing image quality.",
+    icon: ShieldCheck,
+  },
+  {
+    id: "balanced",
+    title: "Balanced",
+    subtitle: "Recommended",
+    description: "Balance image quality and file size while retaining text.",
+    icon: SlidersHorizontal,
+  },
+  {
+    id: "extreme",
+    title: "Extreme",
+    subtitle: "Maximum Compression",
+    description: "Reduce image quality for a potentially smaller file.",
+    icon: Zap,
+  },
+];
+
+const TARGETS = [
+  { value: "0", label: "Automatic" },
+  { value: "100", label: "100 KB" },
+  { value: "200", label: "200 KB" },
+  { value: "500", label: "500 KB" },
+  { value: "1024", label: "1 MB" },
+];
+
+// Format file sizes using binary units
+function formatBytes(bytes) {
+  if (!bytes || bytes <= 0) return "0 Bytes";
+
+  const units = ["Bytes", "KB", "MB", "GB"];
+  const index = Math.min(
+    Math.floor(Math.log(bytes) / Math.log(1024)),
+    units.length - 1
+  );
+
+  return (
+    Number((bytes / Math.pow(1024, index)).toFixed(2)) +
+    " " +
+    units[index]
+  );
+}
 
 export default function CompressPDFHub() {
-  // --- GLOBAL STATE ---
-  // ✅ Updated: default state set to "server" for Standard Optimization
-  const [activeTab, setActiveTab] = useState("server"); 
   const [file, setFile] = useState(null);
-  const [isCompressing, setIsCompressing] = useState(false);
-  const [isDone, setIsDone] = useState(false);
-  const [originalSize, setOriginalSize] = useState(0);
-  const [compressedSize, setCompressedSize] = useState(0);
-  const [downloadUrl, setDownloadUrl] = useState(null);
+  const [mode, setMode] = useState("balanced");
+  const [targetKb, setTargetKb] = useState("0");
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [result, setResult] = useState(null);
 
-  // --- CLIENT SIDE STATE ---
-  const [quality, setQuality] = useState(0.6); 
-  const [progress, setProgress] = useState(0);
-  
-  // --- 🛠️ WORKER SETUP (STABLE & DYNAMIC VERSION) ---
+  const busyRef = useRef(false);
+  const downloadUrl = result?.url;
+
+  // Release unused download URLs
   useEffect(() => {
-    const initPdfJs = async () => {
-      try {
-        const { pdfjs } = await import('react-pdf');
-        pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-      } catch (error) {
-        console.error("Worker Initialization Error:", error);
+    return () => {
+      if (downloadUrl) {
+        URL.revokeObjectURL(downloadUrl);
       }
     };
-    initPdfJs();
-  }, []);
+  }, [downloadUrl]);
 
-  // --- HANDLERS ---
-  const handleFileChange = (e) => {
-    const selectedFile = e.target.files[0];
-    if (selectedFile && selectedFile.type === "application/pdf") {
-      setFile(selectedFile);
-      setOriginalSize(selectedFile.size);
-      setCompressedSize(0);
-      setProgress(0);
-      setIsDone(false);
-      setDownloadUrl(null);
-      setError(null);
-      setQuality(0.6);
-    } else {
-      alert("Please select a PDF file.");
-    }
-  };
+  // Validate the selected PDF
+  const handleFileChange = (event) => {
+    const selectedFile = event.target.files?.[0];
 
-  const formatBytes = (bytes) => {
-    if (!bytes || bytes === 0) return "0 Bytes";
-    const k = 1024;
-    const sizes = ["Bytes", "KB", "MB", "GB"];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
-  };
+    event.target.value = "";
 
-  const resetAll = () => {
+    if (!selectedFile || busyRef.current) return;
+
+    setError(null);
+    setResult(null);
     setFile(null);
-    setIsDone(false);
-    setDownloadUrl(null);
-    setProgress(0);
-    setQuality(0.6);
-    setError(null);
-  };
 
-  const getCompressionAdvice = (val) => {
-    if (val <= 0.3) return { 
-        title: "Max Compression", 
-        desc: "Tiny file size. Text might be blurry.",
-        color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-100"
-    };
-    if (val > 0.3 && val <= 0.7) return { 
-        title: "Balanced (Recommended)", 
-        desc: "Best for Emails & WhatsApp.",
-        color: "text-green-600", bg: "bg-green-50", border: "border-green-100"
-    };
-    return { 
-        title: "High Quality", 
-        desc: "Good for printing. Low compression.",
-        color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100"
-    };
-  };
-
-  const compressClientSide = async () => {
-    if (!file) return;
-    setIsCompressing(true);
-    setProgress(5);
-    setError(null);
-
-    try {
-      const { pdfjs } = await import('react-pdf');
-      const arrayBuffer = await file.arrayBuffer();
-      const loadingTask = pdfjs.getDocument({ data: arrayBuffer });
-      const pdf = await loadingTask.promise;
-      const totalPages = pdf.numPages;
-
-      let newPdf = null;
-
-      for (let i = 1; i <= totalPages; i++) {
-        setProgress(Math.round((i / totalPages) * 100));
-        
-        const page = await pdf.getPage(i);
-        let scale = quality > 0.7 ? 1.5 : (quality < 0.4 ? 0.8 : 1.0); 
-
-        const viewport = page.getViewport({ scale: scale });
-        const canvas = document.createElement("canvas");
-        const context = canvas.getContext("2d");
-        
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-
-        await page.render({ canvasContext: context, viewport: viewport }).promise;
-        const imgData = canvas.toDataURL("image/jpeg", quality);
-        
-        const imgWidth = viewport.width;
-        const imgHeight = viewport.height;
-        const orientation = imgWidth > imgHeight ? 'l' : 'p'; 
-
-        if (i === 1) {
-            newPdf = new jsPDF({ orientation: orientation, unit: 'px', format: [imgWidth, imgHeight] });
-            newPdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight, undefined, 'FAST');
-        } else {
-            newPdf.addPage([imgWidth, imgHeight], orientation);
-            newPdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight, undefined, 'FAST');
-        }
-      }
-
-      const pdfBlob = newPdf.output("blob");
-
-      if (pdfBlob.size >= originalSize) {
-          setError("PDF is already optimized. Original file returned.");
-          setCompressedSize(originalSize);
-          setDownloadUrl(URL.createObjectURL(file));
-      } else {
-          setCompressedSize(pdfBlob.size);
-          setDownloadUrl(URL.createObjectURL(pdfBlob));
-      }
-
-      setIsDone(true);
-
-    } catch (error) {
-      console.error("Client Error:", error);
-      setError("Browser compression failed. Try standard mode.");
+    if (!selectedFile.name.toLowerCase().endsWith(".pdf")) {
+      setError("Please select a valid PDF file.");
+      return;
     }
-    setIsCompressing(false);
+
+    if (selectedFile.size === 0) {
+      setError("The selected PDF is empty.");
+      return;
+    }
+
+    if (selectedFile.size > MAX_FILE_SIZE) {
+      setError("File size must not exceed 50 MB.");
+      return;
+    }
+
+    setFile(selectedFile);
   };
 
-  const compressServerSide = async () => {
-    if (!file) return;
-    setIsCompressing(true);
-    setProgress(50); 
-    setError(null);
+  // Reset the compression tool
+  const resetAll = () => {
+    if (busyRef.current) return;
 
-    const formData = new FormData();
-    formData.append('file', file);
+    setFile(null);
+    setResult(null);
+    setError(null);
+    setMode("balanced");
+    setTargetKb("0");
+  };
+
+  // Keep the selected PDF and allow another compression attempt
+  const tryAgain = () => {
+    if (busyRef.current) return;
+
+    setResult(null);
+    setError(null);
+  };
+
+  // Submit compression settings to the backend
+  const handleCompress = async () => {
+    if (!file || busyRef.current) return;
+
+    busyRef.current = true;
+    setLoading(true);
+    setError(null);
+    setResult(null);
 
     try {
-      const response = await fetch('/api/compress', { method: 'POST', body: formData });
-      if (!response.ok) throw new Error("Optimization Failed");
+      const formData = new FormData();
+
+      formData.append("file", file);
+      formData.append("mode", mode);
+      formData.append("targetKb", targetKb);
+
+      const response = await fetch("/api/compress", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+
+        throw new Error(
+          data?.error || "PDF compression failed."
+        );
+      }
+
+      const contentType =
+        response.headers.get("Content-Type") || "";
+
+      if (!contentType.includes("application/pdf")) {
+        throw new Error("The server returned an invalid response.");
+      }
 
       const blob = await response.blob();
-      setCompressedSize(blob.size);
-      setDownloadUrl(window.URL.createObjectURL(blob));
-      setIsDone(true);
-      setProgress(100);
+
+      if (blob.size === 0) {
+        throw new Error("The server returned an empty PDF.");
+      }
+
+      // Never return a file larger than the original
+      const originalReturned = blob.size >= file.size;
+      const finalBlob = originalReturned ? file : blob;
+
+      const originalSize = file.size;
+      const finalSize = finalBlob.size;
+      const savedBytes = originalSize - finalSize;
+      const savedPercent =
+        (savedBytes / originalSize) * 100;
+
+      const targetBytes = Number(targetKb) * 1024;
+
+      setResult({
+        url: URL.createObjectURL(finalBlob),
+        originalSize,
+        finalSize,
+        savedBytes,
+        savedPercent,
+        originalReturned,
+        targetBytes,
+        targetReached:
+          targetBytes > 0
+            ? finalSize <= targetBytes
+            : null,
+      });
 
     } catch (err) {
-      console.error("Server Error", err);
-      setError("Server optimization failed.");
+      setError(
+        err.message || "Something went wrong. Please try again."
+      );
     } finally {
-      setIsCompressing(false);
+      setLoading(false);
+      busyRef.current = false;
     }
   };
 
-  const advice = getCompressionAdvice(quality);
+  const targetBytes = Number(targetKb) * 1024;
 
   return (
     <>
-      <title>Compress PDF Online - 100% Free & Secure | PDF MACHINE</title>
-      <meta name="description" content="Reduce your PDF file size instantly without losing quality. Secure, fast, and no registration required. 100% private document processing." />
+      <title>
+        Compress PDF Online | Reduce PDF File Size | PDF MACHINE
+      </title>
 
-      <div className="pt-15 pb-15 px-4 md:px-6 relative w-full min-h-screen flex flex-col items-center bg-slate-50/50">
-        
-        <div className={`fixed top-0 left-0 w-[300px] md:w-[500px] h-[300px] md:h-[500px] rounded-full mix-blend-multiply filter blur-[100px] animate-blob -z-10 transition-colors duration-700 ${activeTab === 'client' ? 'bg-orange-200/30' : 'bg-blue-200/30'}`}></div>
-        <div className={`fixed bottom-0 right-0 w-[300px] md:w-[500px] h-[300px] md:h-[500px] rounded-full mix-blend-multiply filter blur-[100px] animate-blob animation-delay-2000 -z-10 transition-colors duration-700 ${activeTab === 'client' ? 'bg-red-200/30' : 'bg-cyan-200/30'}`}></div>
+      <meta
+        name="description"
+        content="Compress PDF files online with Low, Balanced and Extreme compression modes. Choose a target file size and compare actual savings."
+      />
 
-        <div className="w-full max-w-3xl z-10">
-          
-          <div className="text-center mb-8 md:mb-12">
-             <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-               Compress <span className="text-[#FF3B1D]">PDF</span> Hub
-             </h1>
-             <p className="text-slate-500 mt-3 text-base md:text-lg font-medium max-w-2xl mx-auto">
-               Reduce file size securely. Select the mode that fits your needs.
-             </p>
-          </div>
+      <main className="pt-15 pb-20 px-4 md:px-6 min-h-screen bg-slate-50/50 flex flex-col items-center">
 
-          <div className="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row relative">
-              <button 
-                  onClick={() => { setActiveTab('client'); resetAll(); }}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all duration-300 cursor-pointer relative z-10 
-                  ${activeTab === 'client' ? 'text-[#FF3B1D] bg-orange-50 shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
-              >
-                  <Zap className="w-4 h-4" />
-                  Strong Compression 
-                  {activeTab === 'client' && <span className="absolute -top-2 -right-2 bg-[#FF3B1D] text-white text-[10px] px-2 py-0.5 rounded-full shadow-sm">Smallest</span>}
-              </button>
-              <button 
-                  onClick={() => { setActiveTab('server'); resetAll(); }}
-                  className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all duration-300 cursor-pointer relative z-10 
-                  ${activeTab === 'server' ? 'text-blue-600 bg-blue-50 shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
-              >
-                  <FileCheck className="w-4 h-4" />
-                  Standard Optimization
-                  {activeTab === 'server' && <span className="absolute -top-2 -right-2 bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-full shadow-sm">Cleaner</span>}
-              </button>
-          </div>
+        {/* Page header */}
+        <div className="text-center mb-10 max-w-3xl">
+          <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
+            Compress <span className="text-[#FF3B1D]">PDF</span> Hub
+          </h1>
 
-          <div className={`w-full bg-white/90 backdrop-blur-xl rounded-[2.5rem] p-6 md:p-12 md:pt-5 shadow-2xl ring-1 border border-white/40 transition-colors duration-500
-              ${activeTab === 'client' ? 'shadow-orange-500/10 ring-white/60' : 'shadow-blue-500/10 ring-white/60'}`}>
-            
-            {!file && (
-              <label className={`h-64 md:h-72 rounded-3xl flex flex-col items-center justify-center relative hover:bg-white/80 transition-all duration-500 cursor-pointer group border-3 border-dashed bg-slate-50/50
-                  ${activeTab === 'client' ? 'border-slate-300 hover:border-[#FF3B1D]/50' : 'border-slate-300 hover:border-blue-500/50'}`}>
-                
-                <input type="file" accept="application/pdf" onChange={handleFileChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
-                
-                <div className={`w-20 h-20 bg-white rounded-3xl flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300 border border-slate-100
-                    ${activeTab === 'client' ? 'text-[#FF3B1D]' : 'text-blue-500'}`}>
-                   <Upload className="w-10 h-10" />
-                </div>
-                
-                <h3 className="text-slate-900 font-bold text-xl md:text-2xl mb-1">Select PDF File</h3>
-                <p className="text-slate-500 font-medium text-sm md:text-base">
-                    {activeTab === 'client' ? "Best for Scanned Docs" : "Best for Invoices & Resumes"}
-                </p>
-              </label>
-            )}
-
-            {file && !isDone && (
-              <div className="animate-in fade-in slide-in-from-bottom-6 duration-500">
-                
-                <div className="flex justify-between items-center mb-8 px-2 border-b border-slate-100 pb-5">
-                   <div className="flex items-center gap-4">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-sm shrink-0
-                          ${activeTab === 'client' ? 'bg-red-50 text-red-500' : 'bg-blue-50 text-blue-500'}`}>
-                         <FileText className="w-6 h-6" />
-                      </div>
-                      <div>
-                          <p className="font-bold text-slate-900 truncate max-w-[150px] md:max-w-[300px] text-base md:text-lg">{file.name}</p>
-                          <p className="text-sm text-slate-500 font-bold mt-0.5">{formatBytes(originalSize)}</p>
-                      </div>
-                   </div>
-                   <button onClick={resetAll} className="text-slate-400 hover:text-slate-600 p-2 hover:bg-slate-100 rounded-full transition-all cursor-pointer">
-                    <X className="w-6 h-6" />
-                   </button>
-                </div>
-
-                {activeTab === 'client' && !isCompressing && (
-                    <div className={`mb-6 p-4 rounded-2xl flex items-start gap-4 border transition-colors duration-300 ${advice.bg} ${advice.border}`}>
-                       <div className={`p-2 rounded-lg bg-white/50 ${advice.color} shrink-0`}>
-                        <Info className="w-5 h-5" />
-                       </div>
-                       <div>
-                        <p className={`text-sm font-bold uppercase tracking-wider mb-1 ${advice.color}`}>
-                            {advice.title}
-                        </p>
-                        <p className="text-slate-600 text-sm leading-relaxed">
-                            {advice.desc}
-                        </p>
-                       </div>
-                    </div>
-                )}
-
-                {!isCompressing && activeTab === 'client' && (
-                  <div className="mb-10 px-2">
-                     <div className="flex justify-between items-end mb-5">
-                       <span className="text-sm font-bold text-slate-400 uppercase tracking-widest">Compression Level</span>
-                       <div className="bg-slate-900 px-3 py-1 rounded-lg text-white font-bold text-sm shadow-md">
-                         {Math.round(quality * 100)}%
-                       </div>
-                     </div>
-                     <input 
-                       type="range" min="0.1" max="1.0" step="0.1" 
-                       value={quality} onChange={(e) => setQuality(parseFloat(e.target.value))}
-                       className="w-full h-3 bg-slate-200 rounded-full appearance-none cursor-pointer accent-[#FF3B1D] hover:accent-orange-600"
-                     />
-                     <div className="flex justify-between mt-3 text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-widest">
-                       <span className={quality <= 0.3 ? "text-[#FF3B1D]" : ""}>Max</span>
-                       <span className={quality > 0.3 && quality <= 0.7 ? "text-[#FF3B1D]" : ""}>Balanced</span>
-                       <span className={quality > 0.7 ? "text-[#FF3B1D]" : ""}>Low</span>
-                     </div>
-                  </div>
-                )}
-
-                {!isCompressing && activeTab === 'server' && (
-                  <div className="mb-10 px-2 p-4 bg-blue-50 border border-blue-100 rounded-xl flex gap-3 items-start">
-                      <div className="bg-blue-100 p-2 rounded-lg text-blue-600 shrink-0">
-                          <Zap className="w-5 h-5" />
-                      </div>
-                      <div>
-                          <h4 className="font-bold text-blue-900 text-sm">Smart Engine</h4>
-                          <p className="text-xs text-blue-700 mt-1 leading-relaxed">
-                              Auto-optimizes structure. 
-                              <span className="italic opacity-80 block mt-1">*Size reduction is calculated after processing.*</span>
-                          </p>
-                      </div>
-                  </div>
-                )}
-
-                {error && (
-                    <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-xl text-sm border border-red-100 font-medium flex gap-2">
-                        <AlertTriangle className="w-5 h-5 flex-shrink-0"/> {error}
-                    </div>
-                )}
-
-                {isCompressing && (
-                  <div className="mb-8 px-2">
-                    <div className="flex justify-between text-xs font-bold text-slate-500 mb-2">
-                      <span>Processing...</span>
-                      <span>{progress}%</span>
-                    </div>
-                    <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">
-                      <div className={`h-full transition-all duration-300 rounded-full relative overflow-hidden ${activeTab === 'client' ? 'bg-[#FF3B1D]' : 'bg-blue-500'}`} style={{ width: `${progress}%` }}>
-                         <div className="absolute inset-0 bg-white/20 w-full h-full animate-[shimmer_2s_infinite]"></div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex gap-4 pt-4 border-t border-slate-100 px-2">
-                   <button onClick={resetAll} disabled={isCompressing} className="px-6 py-4 rounded-xl font-bold text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition-colors disabled:opacity-50 text-sm cursor-pointer">
-                     Cancel
-                   </button>
-                   <button 
-                      onClick={activeTab === 'client' ? compressClientSide : compressServerSide}
-                      disabled={isCompressing}
-                      className={`flex-1 py-4 text-white font-bold text-lg rounded-xl shadow-xl transition-all disabled:opacity-70 disabled:cursor-wait flex items-center justify-center gap-2 cursor-pointer active:scale-95
-                      ${activeTab === 'client' 
-                          ? 'bg-[#FF3B1D] shadow-orange-500/20 hover:bg-orange-600 hover:-translate-y-1' 
-                          : 'bg-blue-600 shadow-blue-500/20 hover:bg-blue-700 hover:-translate-y-1'}`}
-                    >
-                      {isCompressing ? (
-                          <> <Loader2 className="animate-spin w-5 h-5"/> Processing... </>
-                      ) : (
-                          activeTab === 'client' ? "Compress Now" : "Optimize Now"
-                      )}
-                   </button>
-                </div>
-              </div>
-            )}
-
-            {isDone && (
-               <div className="animate-in zoom-in duration-500 text-center py-6">
-                  
-                  <div className="w-24 h-24 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm border-4 border-white ring-4 ring-green-50">
-                    <CheckCircle className="w-12 h-12" />
-                  </div>
-
-                  <h2 className="text-3xl font-extrabold text-slate-900 mb-2">Ready!</h2>
-                  <p className="text-slate-500 mb-8 text-lg">File optimized successfully.</p>
-
-                  <div className="bg-gradient-to-br from-slate-50 to-white border border-slate-200 rounded-2xl p-6 md:p-8 mb-8 flex flex-col md:flex-row items-center justify-between relative overflow-hidden shadow-sm gap-4 md:gap-0">
-                     <div className="text-center z-10 w-full md:w-auto">
-                        <p className="text-xs font-bold uppercase text-slate-400 mb-1 tracking-wider">Original</p>
-                        <p className="text-lg md:text-xl font-bold text-slate-600 line-through decoration-red-400/50">{formatBytes(originalSize)}</p>
-                     </div>
-                     <div className="text-slate-300 text-3xl z-10 rotate-90 md:rotate-0">➜</div>
-                     <div className="text-center z-10 w-full md:w-auto">
-                        <p className="text-xs font-bold uppercase text-green-600 mb-1 tracking-wider">New Size</p>
-                        <p className="text-3xl md:text-4xl font-black text-green-600">{formatBytes(compressedSize)}</p>
-                     </div>
-                     <div className="absolute right-0 top-0 bg-green-100 text-green-700 text-xs font-bold px-4 py-1.5 rounded-bl-2xl">
-                       SAVED {originalSize > compressedSize ? Math.round(((originalSize - compressedSize) / originalSize) * 100) : 0}%
-                     </div>
-                  </div>
-
-                  <div className="flex flex-col gap-3 px-2">
-                     <a 
-                       href={downloadUrl} 
-                       download={`optimized_${activeTab}_${file.name}`}
-                       className={`w-full py-4 text-white font-bold text-xl rounded-xl shadow-xl transition-all flex items-center justify-center gap-3 hover:-translate-y-1 cursor-pointer active:scale-95
-                       ${activeTab === 'client' 
-                          ? 'bg-[#FF3B1D] shadow-orange-500/30 hover:bg-orange-600' 
-                          : 'bg-blue-600 shadow-blue-500/30 hover:bg-blue-700'}`}
-                     >
-                       Download PDF
-                       <Download className="w-6 h-6" />
-                     </a>
-                     
-                     <button onClick={resetAll} className="w-full py-3 text-slate-400 hover:text-slate-600 font-bold text-sm transition-colors cursor-pointer hover:bg-slate-50 rounded-xl">
-                       Compress Another PDF
-                     </button>
-                  </div>
-
-               </div>
-            )}
-          </div>
+          <p className="text-slate-500 mt-3 text-base md:text-lg font-medium">
+            Reduce your PDF file size with the right balance of quality and compression.
+          </p>
         </div>
 
-        <div className="max-w-4xl w-full mt-24 space-y-20 px-4 pb-10">
-          <section className="text-center">
-              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase mb-12 tracking-tight">How to Compress PDF?</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-                  <div className="space-y-4 text-center">
-                      <div className="text-2xl font-bold text-[#FF3B1D]">01.</div>
-                      <h4 className="font-bold text-slate-800 uppercase text-sm">Upload File</h4>
-                      <p className="text-slate-500 text-sm font-medium">Select the PDF file you wish to optimize from your computer or mobile device.</p>
-                  </div>
-                  <div className="space-y-4 text-center">
-                      <div className="text-2xl font-bold text-[#FF3B1D]">02.</div>
-                      <h4 className="font-bold text-slate-800 uppercase text-sm">Choose Level</h4>
-                      <p className="text-slate-500 text-sm font-medium">Select between Strong Compression or Standard Optimization for the best results.</p>
-                  </div>
-                  <div className="space-y-4 text-center">
-                      <div className="text-2xl font-bold text-[#FF3B1D]">03.</div>
-                      <h4 className="font-bold text-slate-800 uppercase text-sm">Download Result</h4>
-                      <p className="text-slate-500 text-sm font-medium">Wait for a few seconds and download your optimized, smaller PDF file instantly.</p>
-                  </div>
-              </div>
-          </section>
+        {/* Main compression card */}
+        <div className="w-full max-w-3xl bg-white rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-10 shadow-xl border border-slate-100">
 
-          <section className="bg-white rounded-[2.5rem] p-8 md:p-12 border border-slate-100 shadow-sm text-center space-y-4">
-              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight text-center">Fast & Secure Processing</h2>
-              <p className="text-slate-500 font-medium text-sm md:text-base leading-relaxed max-w-2xl mx-auto text-center">
-                At PDF Machine, privacy is our mission. All file transfers are encrypted with SSL technology and your documents are automatically deleted after 60 minutes.
+          {/* File upload */}
+          {!file && (
+            <label className="relative h-64 md:h-72 rounded-3xl border-2 border-dashed border-slate-200 hover:border-[#FF3B1D] hover:bg-orange-50/30 flex flex-col items-center justify-center cursor-pointer transition-all group">
+
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                onChange={handleFileChange}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              />
+
+              <div className="w-20 h-20 bg-orange-50 text-[#FF3B1D] rounded-3xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                <Upload className="w-9 h-9" />
+              </div>
+
+              <h3 className="text-xl font-bold text-slate-900">
+                Select PDF File
+              </h3>
+
+              <p className="text-sm text-slate-500 mt-2">
+                Click to browse your document
               </p>
-          </section>
+
+              <p className="text-xs text-slate-400 mt-3">
+                Maximum file size: 50 MB
+              </p>
+            </label>
+          )}
+
+          {file && !result && (
+            <div className="space-y-7">
+
+              {/* Selected file information */}
+              <div className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-100 p-4 rounded-2xl">
+
+                <div className="flex items-center gap-3 min-w-0">
+
+                  <div className="w-12 h-12 shrink-0 rounded-xl bg-orange-100 text-[#FF3B1D] flex items-center justify-center">
+                    <FileText className="w-6 h-6" />
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="font-bold text-slate-800 truncate">
+                      {file.name}
+                    </p>
+
+                    <p className="text-sm text-slate-500 mt-1">
+                      Original size: {formatBytes(file.size)}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={resetAll}
+                  disabled={loading}
+                  aria-label="Remove PDF"
+                  className="p-2 text-slate-400 hover:text-red-500 disabled:opacity-40 cursor-pointer"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+
+              </div>
+
+              {/* Compression mode selection */}
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">
+                  Compression Level
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+                  {MODES.map((item) => {
+                    const ModeIcon = item.icon;
+                    const selected = mode === item.id;
+
+                    return (
+                      <button
+                        key={item.id}
+                        disabled={loading}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          setMode(item.id);
+                          setError(null);
+                        }}
+                        className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer disabled:opacity-60 ${
+                          selected
+                            ? "border-[#FF3B1D] bg-orange-50"
+                            : "border-slate-100 hover:bg-slate-50"
+                        }`}
+                      >
+
+                        <ModeIcon
+                          className={`w-7 h-7 mb-3 ${
+                            selected
+                              ? "text-[#FF3B1D]"
+                              : "text-slate-500"
+                          }`}
+                        />
+
+                        <p className="font-bold text-slate-900">
+                          {item.title}
+                        </p>
+
+                        <p className="text-xs text-[#FF3B1D] font-semibold mt-1">
+                          {item.subtitle}
+                        </p>
+
+                        <p className="text-xs text-slate-500 leading-relaxed mt-3">
+                          {item.description}
+                        </p>
+
+                      </button>
+                    );
+                  })}
+
+                </div>
+              </div>
+
+              {/* Image quality warnings */}
+              {mode !== "low" && (
+                <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4 text-amber-800">
+
+                  <AlertTriangle className="w-5 h-5 shrink-0" />
+
+                  <div>
+                    <p className="text-sm font-bold">
+                      {mode === "extreme"
+                        ? "Extreme compression warning"
+                        : "Image quality notice"}
+                    </p>
+
+                    <p className="text-xs leading-relaxed mt-1">
+                      {mode === "extreme"
+                        ? "Images may become noticeably less sharp. Check the result before printing or sharing."
+                        : "Embedded images may be resized or recompressed. Existing selectable text is generally retained."}
+                    </p>
+                  </div>
+
+                </div>
+              )}
+
+              {/* Target file size selection */}
+              <div>
+
+                <div className="flex items-center gap-2 mb-4">
+                  <Target className="w-5 h-5 text-[#FF3B1D]" />
+
+                  <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                    Target File Size
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+
+                  {TARGETS.map((item) => (
+                    <button
+                      key={item.value}
+                      disabled={loading}
+                      aria-pressed={targetKb === item.value}
+                      onClick={() => {
+                        setTargetKb(item.value);
+                        setError(null);
+                      }}
+                      className={`py-3 px-2 rounded-xl border-2 text-xs font-bold cursor-pointer transition-all disabled:opacity-60 ${
+                        targetKb === item.value
+                          ? "border-[#FF3B1D] bg-orange-50 text-[#FF3B1D]"
+                          : "border-slate-100 text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+
+                </div>
+
+                <p className="text-xs text-slate-500 mt-3 leading-relaxed">
+                  Target sizes are best-effort. The achievable size depends on the contents of your PDF and the selected compression level.
+                </p>
+
+                {targetBytes > 0 && file.size <= targetBytes && (
+                  <div className="mt-3 flex items-center gap-2 text-green-700 bg-green-50 p-3 rounded-xl text-xs font-medium">
+                    <CheckCircle className="w-4 h-4 shrink-0" />
+                    Your original PDF already meets the selected target size.
+                  </div>
+                )}
+
+                {targetBytes > 0 && mode === "low" && file.size > targetBytes && (
+                  <div className="mt-3 flex items-start gap-2 text-blue-700 bg-blue-50 p-3 rounded-xl text-xs">
+                    <Info className="w-4 h-4 shrink-0" />
+                    Low compression may not reach a small target. Try Balanced or Extreme if necessary.
+                  </div>
+                )}
+
+              </div>
+
+              {/* Document compatibility notice */}
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Compression can affect digital signatures and certain advanced PDF features. Always keep your original document.
+              </p>
+
+              {/* Processing status */}
+              {loading && (
+                <div
+                  role="status"
+                  className="bg-orange-50 rounded-2xl p-6 text-center"
+                >
+                  <Loader2 className="w-9 h-9 text-[#FF3B1D] animate-spin mx-auto mb-3" />
+
+                  <p className="text-sm font-bold text-slate-800">
+                    Compressing your PDF...
+                  </p>
+
+                  <p className="text-xs text-slate-500 mt-2">
+                    Larger documents and target-size attempts may take longer.
+                  </p>
+                </div>
+              )}
+
+              {/* Compression action */}
+              <button
+                onClick={handleCompress}
+                disabled={loading}
+                className="w-full py-4 rounded-xl bg-[#FF3B1D] hover:bg-orange-600 text-white font-bold text-base shadow-lg transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-3"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-5 h-5" />
+                    Compress PDF Now
+                  </>
+                )}
+              </button>
+
+            </div>
+          )}
+
+          {/* Error display */}
+          {error && (
+            <div
+              role="alert"
+              className="mt-5 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 text-red-600"
+            >
+              <AlertTriangle className="w-5 h-5 shrink-0" />
+
+              <div>
+                <p className="text-sm font-bold">
+                  Unable to process PDF
+                </p>
+
+                <p className="text-xs mt-1">
+                  {error}
+                </p>
+              </div>
+
+            </div>
+          )}
+
+          {/* Compression result */}
+          {result && (
+            <div className="text-center space-y-6 py-4">
+
+              <div className={`w-20 h-20 mx-auto rounded-full flex items-center justify-center ${
+                result.originalReturned
+                  ? "bg-blue-50 text-blue-600"
+                  : "bg-green-50 text-green-600"
+              }`}>
+
+                {result.originalReturned ? (
+                  <Info className="w-10 h-10" />
+                ) : (
+                  <CheckCircle className="w-10 h-10" />
+                )}
+
+              </div>
+
+              <div>
+                <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">
+                  {result.originalReturned
+                    ? "No Further Reduction"
+                    : "Compression Successful!"}
+                </h2>
+
+                <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+                  {result.originalReturned
+                    ? "The selected settings could not reduce the file size further. Your original PDF has been retained."
+                    : "Your PDF file size has been successfully reduced."}
+                </p>
+              </div>
+
+              {/* Original and final file size */}
+              <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+
+                <div className="flex-1">
+                  <p className="text-xs uppercase font-bold text-slate-400 tracking-wider">
+                    Original Size
+                  </p>
+
+                  <p className="text-xl md:text-2xl font-bold text-slate-700 mt-2">
+                    {formatBytes(result.originalSize)}
+                  </p>
+                </div>
+
+                <ArrowRight className="w-6 h-6 text-slate-300 rotate-90 sm:rotate-0" />
+
+                <div className="flex-1">
+                  <p className="text-xs uppercase font-bold text-slate-400 tracking-wider">
+                    Final Size
+                  </p>
+
+                  <p className={`text-2xl md:text-3xl font-black mt-2 ${
+                    result.originalReturned
+                      ? "text-slate-700"
+                      : "text-green-600"
+                  }`}>
+                    {formatBytes(result.finalSize)}
+                  </p>
+                </div>
+
+              </div>
+
+              {/* Accurate compression statistics */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-5">
+
+                <div className="flex items-center justify-between mb-3">
+
+                  <div className="text-left">
+                    <p className="text-xs text-slate-500 font-bold uppercase">
+                      Space Saved
+                    </p>
+
+                    <p className="font-bold text-slate-900 mt-1">
+                      {formatBytes(result.savedBytes)}
+                    </p>
+                  </div>
+
+                  <p className="text-2xl font-extrabold text-green-600">
+                    {result.savedPercent.toFixed(2)}%
+                  </p>
+
+                </div>
+
+                <div
+                  role="progressbar"
+                  aria-label="File size reduction"
+                  aria-valuenow={result.savedPercent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="w-full bg-slate-100 h-3 rounded-full overflow-hidden"
+                >
+                  <div
+                    className="h-full bg-green-500 rounded-full transition-all"
+                    style={{
+                      width: `${result.savedPercent}%`,
+                    }}
+                  />
+                </div>
+
+              </div>
+
+              {/* Target size result */}
+              {result.targetBytes > 0 && (
+                <div className={`text-left p-4 rounded-xl border flex items-start gap-3 ${
+                  result.targetReached
+                    ? "bg-green-50 border-green-200 text-green-700"
+                    : "bg-amber-50 border-amber-200 text-amber-800"
+                }`}>
+
+                  {result.targetReached ? (
+                    <CheckCircle className="w-5 h-5 shrink-0" />
+                  ) : (
+                    <AlertTriangle className="w-5 h-5 shrink-0" />
+                  )}
+
+                  <div>
+                    <p className="text-sm font-bold">
+                      {result.targetReached
+                        ? "Target Size Achieved"
+                        : "Target Size Not Reached"}
+                    </p>
+
+                    <p className="text-xs mt-1">
+                      Requested: {formatBytes(result.targetBytes)}
+                      {" · "}
+                      Final: {formatBytes(result.finalSize)}
+                    </p>
+
+                    {!result.targetReached && (
+                      <p className="text-xs mt-2 leading-relaxed">
+                        This is the smallest result found with the selected settings. You may try a stronger compression level.
+                      </p>
+                    )}
+                  </div>
+
+                </div>
+              )}
+
+              {/* Download and retry actions */}
+              <a
+                href={result.url}
+                download={
+                  result.originalReturned
+                    ? file.name
+                    : `compressed_${file.name}`
+                }
+                className="w-full py-4 rounded-xl bg-[#FF3B1D] hover:bg-orange-600 text-white font-bold text-lg shadow-lg flex items-center justify-center gap-3 transition-all"
+              >
+                <Download className="w-6 h-6" />
+
+                {result.originalReturned
+                  ? "Download Original PDF"
+                  : "Download Compressed PDF"}
+              </a>
+
+              <button
+                onClick={tryAgain}
+                className="w-full py-3 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Try Different Compression Settings
+              </button>
+
+              <button
+                onClick={resetAll}
+                className="text-sm text-slate-400 hover:text-[#FF3B1D] font-bold cursor-pointer"
+              >
+                Compress Another PDF
+              </button>
+
+            </div>
+          )}
+
         </div>
-      </div>
+
+        {/* Instructions section */}
+        <section className="max-w-4xl w-full mt-20 text-center">
+
+          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase mb-10">
+            How to Compress PDF?
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+            {[
+              {
+                title: "Upload PDF",
+                text: "Select a PDF document up to 50 MB.",
+              },
+              {
+                title: "Choose Settings",
+                text: "Select Low, Balanced or Extreme compression and an optional target size.",
+              },
+              {
+                title: "Download Result",
+                text: "Compare actual file sizes and download your result.",
+              },
+            ].map((step, index) => (
+              <div
+                key={step.title}
+                className="space-y-3"
+              >
+                <div className="w-12 h-12 mx-auto rounded-full bg-orange-50 text-[#FF3B1D] flex items-center justify-center font-bold text-xl">
+                  {index + 1}
+                </div>
+
+                <h3 className="text-sm font-bold text-slate-800 uppercase">
+                  {step.title}
+                </h3>
+
+                <p className="text-sm text-slate-500 leading-relaxed">
+                  {step.text}
+                </p>
+              </div>
+            ))}
+
+          </div>
+        </section>
+
+        {/* Privacy and quality information */}
+        <section className="max-w-4xl w-full mt-16 bg-white rounded-3xl border border-slate-100 p-8 md:p-12 text-center">
+
+          <ShieldCheck className="w-10 h-10 text-[#FF3B1D] mx-auto mb-4" />
+
+          <h2 className="text-2xl font-bold text-slate-900">
+            Smart PDF Compression
+          </h2>
+
+          <p className="text-sm text-slate-500 leading-relaxed mt-4 max-w-2xl mx-auto">
+            PDF Machine processes documents on the server and attempts to remove temporary processing files when each request finishes. Compression results are compared against your original file so you never receive a larger download.
+          </p>
+
+        </section>
+
+      </main>
     </>
   );
 }
