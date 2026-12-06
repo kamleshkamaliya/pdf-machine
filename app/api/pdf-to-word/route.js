@@ -1,135 +1,316 @@
+
 import { NextResponse } from "next/server";
 import path from "path";
-import fs from "fs/promises";
-import { createReadStream, existsSync } from "fs";
-import { exec } from "child_process";
-import { promisify } from "util";
-import { getAdobeUsage, incrementUsage } from "@/lib/usage-tracker";
-import {
-  ServicePrincipalCredentials,
-  PDFServices,
-  ExportPDFJob,
-  ExportPDFParams,
-  ExportPDFTargetFormat,
-} from "@adobe/pdfservices-node-sdk";
+import os from "os";
 
-const execPromise = promisify(exec);
+import {
+  mkdtemp,
+  writeFile,
+  readFile,
+  stat,
+  rm,
+} from "fs/promises";
+
+import { execFile } from "child_process";
+import { promisify } from "util";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
+const execFilePromise = promisify(execFile);
+
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const MAX_OUTPUT_SIZE = 100 * 1024 * 1024;
+const MAX_PAGES = 100;
+
+let activeConversions = 0;
+
+const VALIDATE_PDF = `
+import sys
+import pymupdf
+
+try:
+    with pymupdf.open(sys.argv[1]) as doc:
+        if not doc.is_pdf or doc.needs_pass:
+            sys.exit(2)
+
+        if not 1 <= len(doc) <= int(sys.argv[2]):
+            sys.exit(3)
+
+        if not any(page.get_text().strip() for page in doc):
+            sys.exit(4)
+
+except Exception:
+    sys.exit(2)
+`;
+
+// Generate a safe download filename
+function getDownloadName(filename) {
+  const safeName = filename
+    .replace(/\.pdf$/i, "")
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .replace(/^\.+/, "")
+    .slice(0, 120);
+
+  return `${safeName || "converted"}.docx`;
+}
 
 export async function POST(req) {
-  const tempDir = path.join(process.cwd(), "tmp");
-  const scriptsDir = path.join(process.cwd(), "scripts");
-  
-  // Unique ID files ke liye
-  const uniqueId = Date.now().toString();
-  // Safe filename (spaces hata kar) taaki command line mein issue na aaye
-  const inputPath = path.join(tempDir, `${uniqueId}_input.pdf`);
-  const outputPath = path.join(tempDir, `${uniqueId}_output.docx`);
+  let tempDir;
+
+  // Limit simultaneous conversions on the server
+  if (activeConversions >= 1) {
+    return NextResponse.json(
+      {
+        error:
+          "The converter is busy. Please try again shortly.",
+      },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": "10",
+        },
+      }
+    );
+  }
+
+  activeConversions += 1;
 
   try {
     const formData = await req.formData();
     const file = formData.get("file");
-    if (!file) return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
 
-    await fs.mkdir(tempDir, { recursive: true });
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(inputPath, buffer);
-
-    const tracker = await getAdobeUsage();
-    let finalBuffer = null;
-    let methodUsed = "Python (Backup)"; // Default method
-
-    // ---------------------------------------------------------
-    // 1. ADOBE PRIORITY CHECK (Best Quality)
-    // ---------------------------------------------------------
-    // Check karein ki keys exist karti hain aur empty string nahi hain
-    const hasAdobeKeys = process.env.ADOBE_CLIENT_ID && process.env.ADOBE_CLIENT_ID.length > 10 &&
-                         process.env.ADOBE_CLIENT_SECRET && process.env.ADOBE_CLIENT_SECRET.length > 10;
-
-    if (tracker.count < 500 && hasAdobeKeys) {
-      try {
-        console.log("🚀 Attempting Adobe Premium Conversion...");
-        
-        const credentials = new ServicePrincipalCredentials({
-          clientId: process.env.ADOBE_CLIENT_ID,
-          clientSecret: process.env.ADOBE_CLIENT_SECRET
-        });
-
-        const pdfServices = new PDFServices({ credentials });
-        const readStream = createReadStream(inputPath);
-        const inputAsset = await pdfServices.upload({ readStream, mimeType: "application/pdf" });
-
-        const params = new ExportPDFParams({ targetFormat: ExportPDFTargetFormat.DOCX });
-        const job = new ExportPDFJob({ inputAsset, params });
-        const pollingResponse = await pdfServices.submit({ job });
-        const resultAsset = await pdfServices.getJobResult({ pollingResponse, assetClass: ExportPDFJob.ResultAsset });
-        const streamAsset = await pdfServices.getContent({ asset: resultAsset });
-        
-        const chunks = [];
-        for await (const chunk of streamAsset.readStream) { chunks.push(chunk); }
-        finalBuffer = Buffer.concat(chunks);
-        
-        methodUsed = "Adobe Premium API";
-        await incrementUsage();
-      } catch (err) {
-        // Agar Adobe fail hua (Polling error ya limit), toh yahan catch hoga
-        console.warn("⚠️ Adobe Failed (Switching to Python)...", err.message);
-        // Code rukega nahi, niche Python wale IF condition mein chala jayega
-      }
+    // Validate the uploaded document
+    if (
+      !file ||
+      typeof file === "string" ||
+      typeof file.arrayBuffer !== "function" ||
+      !file.name.toLowerCase().endsWith(".pdf") ||
+      file.size === 0
+    ) {
+      return NextResponse.json(
+        {
+          error: "Please upload a valid PDF file.",
+        },
+        { status: 400 }
+      );
     }
 
-    // ---------------------------------------------------------
-    // 2. PYTHON BACKUP (Free & Reliable) - Ye Aapka Working Code Hai
-    // ---------------------------------------------------------
-    if (!finalBuffer) {
-      console.log("🐍 Running Python (pdf2docx) conversion...");
-      
-      const scriptPath = path.join(scriptsDir, "pdf2word.py");
-      
-      // Mac/Linux ke liye 'python3' command use kar rahe hain
-      // Quotes ("") zaroori hain taaki agar path mein space ho toh error na aaye
-      const cmd = `python3 "${scriptPath}" "${inputPath}" "${outputPath}"`;
-      console.log(`Executing: ${cmd}`);
+    // Enforce the upload size limit
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        {
+          error: "File size must not exceed 50 MB.",
+        },
+        { status: 413 }
+      );
+    }
 
-      try {
-        const { stdout, stderr } = await execPromise(cmd);
-        console.log("Python Output:", stdout);
-        
-        if (existsSync(outputPath)) {
-          finalBuffer = await fs.readFile(outputPath);
-          // Cleanup output file turant
-          await fs.unlink(outputPath).catch(() => {});
-        } else {
-          throw new Error("Python script ran but output file not found.");
+    const buffer = Buffer.from(
+      await file.arrayBuffer()
+    );
+
+    // Check the PDF file signature
+    if (
+      !buffer.subarray(0, 1024).includes("%PDF-")
+    ) {
+      return NextResponse.json(
+        {
+          error: "Invalid PDF document.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Create an isolated writable temporary directory
+    tempDir = await mkdtemp(
+      path.join(os.tmpdir(), "pdfmachine-word-")
+    );
+
+    const inputPath = path.join(
+      tempDir,
+      "input.pdf"
+    );
+
+    const outputPath = path.join(
+      tempDir,
+      "output.docx"
+    );
+
+    await writeFile(inputPath, buffer);
+
+    // Validate PDF structure, protection and page count
+    try {
+      await execFilePromise(
+        "python3",
+        [
+          "-c",
+          VALIDATE_PDF,
+          inputPath,
+          String(MAX_PAGES),
+        ],
+        {
+          timeout: 30000,
+          maxBuffer: 1024 * 1024,
         }
-      } catch (pyErr) {
-        console.error("❌ Python Conversion Failed:", pyErr.message);
-        throw new Error("Conversion failed on both Adobe and Python backup.");
+      );
+
+    } catch (error) {
+      if (error.code === 2) {
+        return NextResponse.json(
+          {
+            error:
+              "Invalid or password-protected PDF. Please upload an unlocked PDF.",
+          },
+          { status: 400 }
+        );
       }
+
+      if (error.code === 3) {
+        return NextResponse.json(
+          {
+            error:
+              "PDF must contain between 1 and 100 pages.",
+          },
+          { status: 400 }
+        );
+      }
+
+      if (error.code === 4) {
+        return NextResponse.json(
+          {
+            error:
+              "This PDF does not contain selectable text. Scanned PDFs require OCR.",
+          },
+          { status: 422 }
+        );
+      }
+
+      throw error;
     }
 
-    // ---------------------------------------------------------
-    // Cleanup & Response
-    // ---------------------------------------------------------
-    
-    // User ko original file name wapas dena (.docx extension ke sath)
-    const originalName = file.name.replace(/\.[^/.]+$/, "") + ".docx";
+    // Use local conversion until Adobe integration is configured
+    const scriptPath = path.join(
+      process.cwd(),
+      "scripts",
+      "pdf2word.py"
+    );
 
-    // Input file cleanup
-    await fs.unlink(inputPath).catch(() => {});
+    console.info(
+      "[PDF to Word] Starting local conversion."
+    );
 
-    console.log(`✅ Success: Converted via ${methodUsed}`);
+    // Execute the converter without using a shell
+    await execFilePromise(
+      "python3",
+      [
+        scriptPath,
+        inputPath,
+        outputPath,
+      ],
+      {
+        timeout: 180000,
+        maxBuffer: 4 * 1024 * 1024,
+      }
+    );
 
+    // Validate the generated Word document
+    const outputInfo = await stat(outputPath);
+
+    if (outputInfo.size === 0) {
+      throw new Error("Empty Word document.");
+    }
+
+    if (outputInfo.size > MAX_OUTPUT_SIZE) {
+      return NextResponse.json(
+        {
+          error:
+            "The generated Word document exceeds the output size limit.",
+        },
+        { status: 413 }
+      );
+    }
+
+    const finalBuffer = await readFile(
+      outputPath
+    );
+
+    // Verify the DOCX ZIP file signature
+    if (
+      finalBuffer.length < 4 ||
+      finalBuffer[0] !== 0x50 ||
+      finalBuffer[1] !== 0x4b ||
+      finalBuffer[2] !== 0x03 ||
+      finalBuffer[3] !== 0x04
+    ) {
+      throw new Error("Invalid Word document.");
+    }
+
+    const downloadName = getDownloadName(
+      file.name
+    );
+
+    console.info(
+      "[PDF to Word] Conversion successful."
+    );
+
+    // Return the converted Word document
     return new NextResponse(finalBuffer, {
+      status: 200,
       headers: {
-        "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "Content-Disposition": `attachment; filename="${originalName}"`,
+        "Content-Type":
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+
+        "Content-Disposition":
+          `attachment; filename="${downloadName}"`,
+
+        "Cache-Control": "no-store",
+
+        "X-Conversion-Method": "python",
       },
     });
 
   } catch (error) {
-    // Agar koi fatal error aaya toh safai karo
-    if (inputPath && existsSync(inputPath)) await fs.unlink(inputPath).catch(() => {});
-    console.error("❌ Fatal Error:", error.message);
-    return NextResponse.json({ error: error.message || "Conversion failed" }, { status: 500 });
+    console.error(
+      "[PDF to Word] Conversion failed:",
+      error.code || error.name
+    );
+
+    if (error.killed || error.signal === "SIGTERM") {
+      return NextResponse.json(
+        {
+          error:
+            "Conversion timed out. Please try a smaller PDF.",
+        },
+        { status: 504 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        error:
+          "Unable to convert this PDF. Please try another document.",
+      },
+      { status: 500 }
+    );
+
+  } finally {
+    // Remove all temporary processing files
+    if (tempDir) {
+      try {
+        await rm(tempDir, {
+          recursive: true,
+          force: true,
+        });
+      } catch {
+        console.error(
+          "[PDF to Word] Temporary cleanup failed."
+        );
+      }
+    }
+
+    // Release the conversion slot
+    activeConversions -= 1;
   }
 }
