@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import ReactMarkdown from "react-markdown"; 
-import { 
-  FileText, Loader2, AlertTriangle, 
+import ReactMarkdown from "react-markdown";
+import {
+  FileText, Loader2, AlertTriangle,
   UploadCloud, Send, Bot, User, MessageSquare, Trash2,
   Zap, ShieldCheck, FileSearch, CheckCircle2
 } from "lucide-react";
@@ -12,14 +12,14 @@ export default function ChatPDFClient() {
   const [file, setFile] = useState(null);
   const [fileId, setFileId] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
-  
+
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [error, setError] = useState("");
 
   const chatContainerRef = useRef(null);
-  const brandColor = "#ff3b1d"; 
+  const brandColor = "#ff3b1d";
 
   // Scroll Fix: Sirf chat container scroll hoga, pura page jump nahi karega
   useEffect(() => {
@@ -28,89 +28,132 @@ export default function ChatPDFClient() {
     }
   }, [messages, isTyping]);
 
-  const handleFileChange = async (e) => {
-    const selectedFile = e.target.files[0];
-    if (!selectedFile) return;
-    
-    if (selectedFile.type !== "application/pdf") {
-      return setError("Please upload a valid PDF document.");
+
+const handleFileChange = async (e) => {
+  const selectedFile = e.target.files[0];
+  if (!selectedFile) return;
+
+  if (selectedFile.type !== "application/pdf") {
+    return setError("Please upload a valid PDF document.");
+  }
+
+  setFile(selectedFile);
+  setError("");
+  setIsUploading(true);
+  setMessages([]);
+  setFileId(null);
+
+  const formData = new FormData();
+  formData.append("file", selectedFile);
+
+  try {
+    const res = await fetch("/api/chat-pdf/upload", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await res.json().catch(() => null);
+
+    if (!res.ok) {
+      throw new Error(
+        data?.error || "Failed to process the PDF."
+      );
     }
 
-    setFile(selectedFile);
-    setError("");
-    setIsUploading(true);
-    setMessages([]);
-    setFileId(null);
-
-    const formData = new FormData();
-    formData.append("file", selectedFile);
-
-    try {
-      const res = await fetch("/api/chat-pdf/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-     const data = await res.json().catch(() => null);
-
-if (!res.ok) {
-  throw new Error(
-    data?.error || "Failed to get an answer."
-  );
-}
-
-if (typeof data?.answer !== "string") {
-  throw new Error("AI returned an invalid response.");
-}
-      
-      setFileId(data.fileId); 
-      setMessages([
-        { role: "assistant", content: `I've successfully read **${selectedFile.name}**. What would you like to know about it?` }
-      ]);
-      
-    } catch (err) {
-      setError(err.message);
-      setFile(null);
-    } finally {
-      setIsUploading(false);
+    // Validate the document upload response
+    if (typeof data?.fileId !== "string" || !data.fileId) {
+      throw new Error("Invalid PDF upload response.");
     }
-  };
 
-  const handleSendMessage = async (e) => {
-    e.preventDefault();
-    if (!input.trim() || !fileId) return;
+    setFileId(data.fileId);
 
-    const userMessage = input.trim();
-    setInput("");
-    setError("");
-    
-    const updatedMessages = [...messages, { role: "user", content: userMessage }];
-    setMessages(updatedMessages);
-    setIsTyping(true);
+    setMessages([
+      {
+        role: "assistant",
+        content: `I've successfully read **${selectedFile.name}**. What would you like to know about it?`,
+      },
+    ]);
 
-    try {
-      const res = await fetch("/api/chat-pdf/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // Chat history send kar rahe hain context ke liye
-        body: JSON.stringify({ 
-          fileId, 
-          question: userMessage,
-          history: messages.slice(-4) 
-        }),
-      });
+  } catch (err) {
+    setError(err.message);
+    setFile(null);
+  } finally {
+    setIsUploading(false);
+    e.target.value = "";
+  }
+};
 
-      if (!res.ok) throw new Error("Failed to get an answer.");
-      const data = await res.json();
 
-      setMessages(prev => [...prev, { role: "assistant", content: data.answer }]);
-      
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setIsTyping(false);
+
+const handleSendMessage = async (e) => {
+  e.preventDefault();
+
+  if (!input.trim() || !fileId || isTyping) return;
+
+  const userMessage = input.trim();
+
+  setInput("");
+  setError("");
+
+  const updatedMessages = [
+    ...messages,
+    {
+      role: "user",
+      content: userMessage,
+    },
+  ];
+
+  setMessages(updatedMessages);
+  setIsTyping(true);
+
+  try {
+    const res = await fetch("/api/chat-pdf/chat", {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+      },
+
+      // Include recent conversation history
+      body: JSON.stringify({
+        fileId,
+        question: userMessage,
+        history: messages.slice(-4),
+      }),
+    });
+
+    const data = await res.json().catch(() => null);
+
+    // Display backend errors, including daily quota limits
+    if (!res.ok) {
+      throw new Error(
+        data?.error || "Failed to get an answer."
+      );
     }
-  };
+
+    // Validate the AI answer
+    if (
+      typeof data?.answer !== "string" ||
+      !data.answer.trim()
+    ) {
+      throw new Error("AI returned an invalid response.");
+    }
+
+    setMessages(prev => [
+      ...prev,
+      {
+        role: "assistant",
+        content: data.answer,
+      },
+    ]);
+
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setIsTyping(false);
+  }
+};
+
 
   const handleReset = () => {
     setFile(null);
@@ -121,7 +164,7 @@ if (typeof data?.answer !== "string") {
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
-      
+
       {/* --- HERO SECTION --- */}
       <div className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 py-16 sm:py-20 text-center">
@@ -134,14 +177,14 @@ if (typeof data?.answer !== "string") {
             <p className="text-slate-500 text-lg max-w-2xl mx-auto leading-relaxed mb-10">
               Stop reading long documents. Upload your PDF and instantly ask questions, extract summaries, and find exact data points using our free AI assistant.
             </p>
-            
+
             {/* MAIN TOOL CARD */}
             <div className="max-w-3xl mx-auto bg-white rounded-[2.5rem] border border-slate-200 shadow-2xl overflow-hidden relative z-10 flex flex-col min-h-[300px]">
-              
+
               {!fileId && !isUploading ? (
                 // --- UPLOAD SCREEN (Extra Padding & Margin Added) ---
                 <div className="flex-1 p-6 md:p-10 flex flex-col items-center justify-center bg-slate-50/50">
-                  <label 
+                  <label
                     className="group relative flex flex-col items-center justify-center w-full max-w-2xl mx-auto py-8 md:py-16 border-2 border-dashed border-slate-300 rounded-[2.5rem] bg-white hover:bg-slate-50 transition-all cursor-pointer shadow-sm"
                     style={{ '--hover-border-color': brandColor }}
                     onMouseEnter={(e) => e.currentTarget.style.borderColor = brandColor}
@@ -156,7 +199,7 @@ if (typeof data?.answer !== "string") {
                     </div>
                     <input type="file" className="hidden" accept=".pdf" onChange={handleFileChange} />
                   </label>
-                  
+
                   {error && (
                     <div className="mt-8 p-4 bg-red-50 border border-red-100 rounded-xl flex items-center gap-3 text-red-600 font-medium animate-pulse">
                       <AlertTriangle size={20} /> {error}
@@ -189,24 +232,24 @@ if (typeof data?.answer !== "string") {
                   </div>
 
                   {/* Chat Area - Left Aligned */}
-                  <div 
+                  <div
                     ref={chatContainerRef}
                     className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 scroll-smooth"
                   >
                     {messages.map((msg, idx) => (
                       <div key={idx} className={`flex gap-4 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
-                        <div 
+                        <div
                           className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 shadow-sm text-white`}
                           style={{ backgroundColor: msg.role === "assistant" ? brandColor : '#1e293b' }}
                         >
                           {msg.role === "assistant" ? <Bot size={20} /> : <User size={20} />}
                         </div>
-                        
+
                         <div className={`max-w-[85%] sm:max-w-[75%] p-4 rounded-2xl text-[15px] leading-relaxed shadow-sm text-left
-                          ${msg.role === "assistant" 
-                            ? "bg-white border border-slate-200 text-slate-800 rounded-tl-none w-full" 
+                          ${msg.role === "assistant"
+                            ? "bg-white border border-slate-200 text-slate-800 rounded-tl-none w-full"
                             : "bg-slate-900 text-white rounded-tr-none inline-block"}`}>
-                          
+
                           {msg.role === "assistant" ? (
                              <div className="prose prose-slate prose-p:leading-relaxed prose-pre:bg-slate-100 prose-pre:text-slate-800 prose-ul:pl-4 max-w-none w-full text-left">
                                <ReactMarkdown>
@@ -219,7 +262,7 @@ if (typeof data?.answer !== "string") {
                         </div>
                       </div>
                     ))}
-                    
+
                     {isTyping && (
                       <div className="flex gap-4">
                         <div className="w-10 h-10 rounded-full text-white flex items-center justify-center shrink-0 shadow-sm" style={{ backgroundColor: brandColor }}>
@@ -256,8 +299,8 @@ if (typeof data?.answer !== "string") {
                         onBlur={(e) => e.target.style.boxShadow = 'inset 0 2px 4px 0 rgb(0 0 0 / 0.05)'}
                         disabled={isTyping}
                       />
-                      <button 
-                        type="submit" 
+                      <button
+                        type="submit"
                         disabled={!input.trim() || isTyping}
                         className="absolute right-2 p-3 text-white rounded-xl disabled:opacity-50 transition-all shadow-md"
                         style={{ backgroundColor: brandColor }}
@@ -266,7 +309,7 @@ if (typeof data?.answer !== "string") {
                       </button>
                     </form>
                   </div>
-                  
+
                 </div>
               )}
             </div>
@@ -280,7 +323,7 @@ if (typeof data?.answer !== "string") {
             <h2 className="text-3xl font-extrabold text-slate-900 mb-4">How Our AI Chatbot Analyzes PDFs</h2>
             <p className="text-slate-500 max-w-2xl mx-auto">We use advanced Natural Language Processing to make your static documents conversational in seconds.</p>
           </div>
-          
+
           <div className="grid md:grid-cols-3 gap-8">
             <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all">
               <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style={{ backgroundColor: `${brandColor}15`, color: brandColor }}>
@@ -357,7 +400,7 @@ if (typeof data?.answer !== "string") {
       <section className="py-20 bg-slate-50">
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="text-3xl font-extrabold text-center mb-12 text-slate-900">Frequently Asked Questions</h2>
-          
+
           <div className="space-y-4">
             <details className="group bg-white p-6 rounded-2xl border border-slate-200 [&_summary::-webkit-details-marker]:hidden cursor-pointer">
               <summary className="flex items-center justify-between gap-1.5 font-bold text-slate-900 text-lg">
