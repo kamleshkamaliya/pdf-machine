@@ -22,30 +22,40 @@ const execFilePromise = promisify(execFile);
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const MAX_OUTPUT_SIZE = 100 * 1024 * 1024;
+
 const MAX_PAGES = 100;
+const MAX_OCR_PAGES = 10;
+
+const VALID_MODES = ["standard", "ocr"];
 
 let activeConversions = 0;
 
+// Validate PDF structure and conversion requirements
 const VALIDATE_PDF = `
 import sys
 import pymupdf
 
 try:
+    mode = sys.argv[2]
+    max_pages = int(sys.argv[3])
+
     with pymupdf.open(sys.argv[1]) as doc:
+
         if not doc.is_pdf or doc.needs_pass:
             sys.exit(2)
 
-        if not 1 <= len(doc) <= int(sys.argv[2]):
+        if not 1 <= len(doc) <= max_pages:
             sys.exit(3)
 
-        if not any(page.get_text().strip() for page in doc):
-            sys.exit(4)
+        if mode == "standard":
+            if not any(page.get_text().strip() for page in doc):
+                sys.exit(4)
 
 except Exception:
     sys.exit(2)
 `;
 
-// Generate a safe download filename
+// Generate a safe Word document filename
 function getDownloadName(filename) {
   const safeName = filename
     .replace(/\.pdf$/i, "")
@@ -59,7 +69,7 @@ function getDownloadName(filename) {
 export async function POST(req) {
   let tempDir;
 
-  // Limit simultaneous conversions on the server
+  // Restrict simultaneous conversions
   if (activeConversions >= 1) {
     return NextResponse.json(
       {
@@ -79,7 +89,21 @@ export async function POST(req) {
 
   try {
     const formData = await req.formData();
+
     const file = formData.get("file");
+
+    const mode =
+      formData.get("mode") || "standard";
+
+    // Validate the selected conversion mode
+    if (!VALID_MODES.includes(mode)) {
+      return NextResponse.json(
+        {
+          error: "Invalid conversion mode.",
+        },
+        { status: 400 }
+      );
+    }
 
     // Validate the uploaded document
     if (
@@ -111,7 +135,7 @@ export async function POST(req) {
       await file.arrayBuffer()
     );
 
-    // Check the PDF file signature
+    // Validate the PDF file signature
     if (
       !buffer.subarray(0, 1024).includes("%PDF-")
     ) {
@@ -125,7 +149,10 @@ export async function POST(req) {
 
     // Create an isolated writable temporary directory
     tempDir = await mkdtemp(
-      path.join(os.tmpdir(), "pdfmachine-word-")
+      path.join(
+        os.tmpdir(),
+        "pdfmachine-word-"
+      )
     );
 
     const inputPath = path.join(
@@ -140,7 +167,13 @@ export async function POST(req) {
 
     await writeFile(inputPath, buffer);
 
-    // Validate PDF structure, protection and page count
+    // Apply mode-specific page limits
+    const pageLimit =
+      mode === "ocr"
+        ? MAX_OCR_PAGES
+        : MAX_PAGES;
+
+    // Validate the document before conversion
     try {
       await execFilePromise(
         "python3",
@@ -148,7 +181,8 @@ export async function POST(req) {
           "-c",
           VALIDATE_PDF,
           inputPath,
-          String(MAX_PAGES),
+          mode,
+          String(pageLimit),
         ],
         {
           timeout: 30000,
@@ -171,7 +205,7 @@ export async function POST(req) {
         return NextResponse.json(
           {
             error:
-              "PDF must contain between 1 and 100 pages.",
+              `This conversion mode supports a maximum of ${pageLimit} pages.`,
           },
           { status: 400 }
         );
@@ -181,7 +215,7 @@ export async function POST(req) {
         return NextResponse.json(
           {
             error:
-              "This PDF does not contain selectable text. Scanned PDFs require OCR.",
+              "This PDF does not contain selectable text. Please use Scanned PDF to Word (OCR).",
           },
           { status: 422 }
         );
@@ -190,38 +224,88 @@ export async function POST(req) {
       throw error;
     }
 
-    // Use local conversion until Adobe integration is configured
     const scriptPath = path.join(
       process.cwd(),
       "scripts",
       "pdf2word.py"
     );
 
+    // Allow additional processing time for OCR
+    const conversionTimeout =
+      mode === "ocr"
+        ? 240000
+        : 180000;
+
     console.info(
-      "[PDF to Word] Starting local conversion."
+      `[PDF to Word] Starting ${mode} conversion.`
     );
 
-    // Execute the converter without using a shell
-    await execFilePromise(
-      "python3",
-      [
-        scriptPath,
-        inputPath,
-        outputPath,
-      ],
-      {
-        timeout: 180000,
-        maxBuffer: 4 * 1024 * 1024,
+    // Execute the local converter without a shell
+    try {
+      await execFilePromise(
+        "python3",
+        [
+          scriptPath,
+          inputPath,
+          outputPath,
+          mode,
+        ],
+        {
+          timeout: conversionTimeout,
+
+          maxBuffer: 4 * 1024 * 1024,
+
+          env: {
+            ...process.env,
+            OMP_THREAD_LIMIT: "1",
+            OPENBLAS_NUM_THREADS: "1",
+            MKL_NUM_THREADS: "1",
+          },
+        }
+      );
+
+    } catch (error) {
+      if (error.code === 2) {
+        return NextResponse.json(
+          {
+            error:
+              mode === "ocr"
+                ? "OCR could not recognize readable text in this PDF."
+                : "The selected PDF could not be converted.",
+          },
+          { status: 422 }
+        );
       }
-    );
 
-    // Validate the generated Word document
-    const outputInfo = await stat(outputPath);
+      if (
+        error.code === 3 ||
+        error.killed ||
+        error.signal === "SIGTERM"
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Conversion timed out. Please try a smaller document.",
+          },
+          { status: 504 }
+        );
+      }
 
-    if (outputInfo.size === 0) {
-      throw new Error("Empty Word document.");
+      throw error;
     }
 
+    // Validate the generated Word document
+    const outputInfo = await stat(
+      outputPath
+    );
+
+    if (outputInfo.size === 0) {
+      throw new Error(
+        "Empty Word document."
+      );
+    }
+
+    // Enforce the output size limit
     if (outputInfo.size > MAX_OUTPUT_SIZE) {
       return NextResponse.json(
         {
@@ -244,7 +328,9 @@ export async function POST(req) {
       finalBuffer[2] !== 0x03 ||
       finalBuffer[3] !== 0x04
     ) {
-      throw new Error("Invalid Word document.");
+      throw new Error(
+        "Invalid Word document."
+      );
     }
 
     const downloadName = getDownloadName(
@@ -252,12 +338,13 @@ export async function POST(req) {
     );
 
     console.info(
-      "[PDF to Word] Conversion successful."
+      `[PDF to Word] ${mode} conversion successful.`
     );
 
-    // Return the converted Word document
+    // Return the generated Word document
     return new NextResponse(finalBuffer, {
       status: 200,
+
       headers: {
         "Content-Type":
           "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -267,7 +354,12 @@ export async function POST(req) {
 
         "Cache-Control": "no-store",
 
-        "X-Conversion-Method": "python",
+        "X-Conversion-Mode": mode,
+
+        "X-Conversion-Method":
+          mode === "ocr"
+            ? "tesseract"
+            : "pdf2docx",
       },
     });
 
@@ -277,7 +369,10 @@ export async function POST(req) {
       error.code || error.name
     );
 
-    if (error.killed || error.signal === "SIGTERM") {
+    if (
+      error.killed ||
+      error.signal === "SIGTERM"
+    ) {
       return NextResponse.json(
         {
           error:
@@ -296,6 +391,7 @@ export async function POST(req) {
     );
 
   } finally {
+
     // Remove all temporary processing files
     if (tempDir) {
       try {
@@ -303,6 +399,7 @@ export async function POST(req) {
           recursive: true,
           force: true,
         });
+
       } catch {
         console.error(
           "[PDF to Word] Temporary cleanup failed."

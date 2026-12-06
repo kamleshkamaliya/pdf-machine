@@ -1,54 +1,106 @@
-import PdfToWordClient from "./PdfToWordClient"; // Upar wali file import karein
+import PdfToWordClient from "./PdfToWordClient";
 
-// ✅ SEO Metadata (Google Ranking ke liye)
+// Search engine metadata
 export const metadata = {
-  title: "Free PDF to Word Converter | Convert PDF to Docx Instantly",
-  description: "Convert PDF to editable Word (Docx) documents online for free. Powered by Adobe for 100% layout accuracy. Secure, fast, and no registration required.",
+  title:
+    "Free PDF to Word Converter | Convert PDF to DOCX Online",
+
+  description:
+    "Convert PDF to editable Word documents online for free. Supports standard PDF conversion and English OCR for scanned PDFs. No registration required.",
+
   keywords: [
     "pdf to word",
     "convert pdf to word",
     "pdf to docx",
+    "free pdf to word converter",
     "online pdf converter",
-    "free pdf to word",
-    "adobe pdf converter",
     "editable word document",
-    "ocr pdf to word"
+    "scanned pdf to word",
+    "ocr pdf to word",
   ],
+
   alternates: {
-    canonical: "/pdf-to-word", // Aapki website ka URL
+    canonical: "/pdf-to-word",
   },
+
   openGraph: {
-    title: "Best Free PDF to Word Converter",
-    description: "Convert your PDFs to editable Word files in seconds. 100% Free & Secure.",
+    title: "Free PDF to Word Converter",
+
+    description:
+      "Convert PDF files into editable Word documents with standard conversion and OCR support.",
+
     type: "website",
-    // images: ["/og-image.jpg"], // Agar koi social media image ho to yahan lagayein
+
+    url: "https://pdfmachine.pro/pdf-to-word",
+
+    siteName: "PDF Machine",
+  },
+
+  twitter: {
+    card: "summary",
+
+    title: "Free PDF to Word Converter",
+
+    description:
+      "Convert text-based and scanned PDFs into editable Word documents online.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
-// ✅ JSON-LD Schema (Google Rich Snippets ke liye)
+// Structured data for search engines
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "PDF to Word Converter",
-  "applicationCategory": "ProductivityApplication",
-  "operatingSystem": "Web",
-  "offers": {
+
+  name: "PDF Machine - PDF to Word Converter",
+
+  url: "https://pdfmachine.pro/pdf-to-word",
+
+  applicationCategory: "UtilitiesApplication",
+
+  operatingSystem: "Web",
+
+  description:
+    "An online PDF to Word converter with standard document conversion and English OCR for scanned PDFs.",
+
+  isAccessibleForFree: true,
+
+  offers: {
     "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
+    price: "0",
+    priceCurrency: "USD",
   },
-  "description": "A free online tool to convert PDF files to editable Microsoft Word documents with high accuracy.",
-  "featureList": "Convert PDF to DOCX, OCR Support, High Fidelity Layout Preservation"
+
+  featureList: [
+    "PDF to DOCX conversion",
+    "Editable Word documents",
+    "English OCR for scanned PDFs",
+    "Standard conversion up to 100 pages",
+    "OCR conversion up to 10 pages",
+    "Maximum upload size of 50 MB",
+    "Server-side document processing",
+    "No registration required",
+  ],
 };
 
 export default function Page() {
   return (
     <>
-      {/* Schema Script add karna zaroori hai */}
+      {/* Add structured data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(
+            /</g,
+            "\\u003c"
+          ),
+        }}
       />
+
       <PdfToWordClient />
     </>
   );
