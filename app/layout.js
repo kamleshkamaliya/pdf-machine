@@ -193,8 +193,9 @@ export default function RootLayout({ children }) {
             </nav>
 
             <div className="flex items-center gap-3">
-              <button 
-                onClick={() => setShowShareModal(true)}
+<button
+  aria-label="Share PDF Machine"
+  onClick={() => setShowShareModal(true)}
                 className="hidden md:flex items-center justify-center w-9 h-9 bg-slate-50 text-slate-600 rounded-full hover:bg-slate-100 transition-all cursor-pointer"
               >
                 <Share2 className="w-4 h-4" />
@@ -204,7 +205,12 @@ export default function RootLayout({ children }) {
                Help & Feedback
               </Link>
               
-              <button onClick={() => setIsOpen(!isOpen)} className="lg:hidden p-2 text-slate-800 hover:bg-slate-50 rounded-xl transition-colors">
+               <button
+  aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+  aria-expanded={isOpen}
+  onClick={() => setIsOpen(!isOpen)}
+  className="lg:hidden p-2 text-slate-800 hover:bg-slate-50 rounded-xl transition-colors"
+>
                 {isOpen ? <X className="w-6 h-6 text-[#FF3B1D]" /> : <Menu className="w-6 h-6" />}
               </button>
             </div>
@@ -267,7 +273,13 @@ export default function RootLayout({ children }) {
             <div className="bg-white rounded-[2rem] shadow-2xl relative z-10 overflow-hidden w-full max-w-sm animate-in zoom-in duration-200">
                <div className="p-6 border-b border-slate-50 flex items-center justify-between">
                   <h3 className="font-black text-slate-900 uppercase tracking-tighter text-lg">Share Tool</h3>
-                  <button onClick={() => setShowShareModal(false)} className="p-2 rounded-full text-slate-400 hover:bg-slate-50"><X className="w-5 h-5"/></button>
+                   <button
+  aria-label="Close share dialog"
+  onClick={() => setShowShareModal(false)}
+  className="p-2 rounded-full text-slate-400 hover:bg-slate-50"
+>
+  <X className="w-5 h-5" />
+</button>
                </div>
                <div className="p-6 grid grid-cols-3 gap-4">
                   <a href={socialLinks.facebook} target="_blank" className="flex flex-col items-center gap-2 group cursor-pointer">
@@ -303,10 +315,35 @@ export default function RootLayout({ children }) {
         <footer className="border-t border-gray-100 py-12 bg-white mt-auto w-full">
           <div className="max-w-7xl mx-auto px-6 flex flex-col items-center space-y-8">
             <div className="flex items-center gap-4">
-               <a target="_blank" href={socialLinks.facebook} className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 hover:text-[#FF3B1D] hover:bg-orange-50 hover:scale-110 transition-all shadow-sm"><Facebook className="w-5 h-5"/></a>
-               <a target="_blank" href={socialLinks.linkedin} className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 hover:text-[#FF3B1D] hover:bg-orange-50 hover:scale-110 transition-all shadow-sm"><Linkedin className="w-5 h-5"/></a>
-               <a href={socialLinks.email} className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 hover:text-[#FF3B1D] hover:bg-orange-50 hover:scale-110 transition-all shadow-sm"><Mail className="w-5 h-5"/></a>
-            </div>
+             
+             <a
+  target="_blank"
+  rel="noopener noreferrer"
+  href={socialLinks.facebook}
+  aria-label="Share PDF Machine on Facebook"
+  className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 hover:text-[#FF3B1D] hover:bg-orange-50 hover:scale-110 transition-all shadow-sm"
+>
+  <Facebook className="w-5 h-5" />
+</a>
+
+<a
+  target="_blank"
+  rel="noopener noreferrer"
+  href={socialLinks.linkedin}
+  aria-label="Share PDF Machine on LinkedIn"
+  className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 hover:text-[#FF3B1D] hover:bg-orange-50 hover:scale-110 transition-all shadow-sm"
+>
+  <Linkedin className="w-5 h-5" />
+</a>
+
+<a
+  href={socialLinks.email}
+  aria-label="Share PDF Machine by email"
+  className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 hover:text-[#FF3B1D] hover:bg-orange-50 hover:scale-110 transition-all shadow-sm"
+>
+  <Mail className="w-5 h-5" />
+</a>
+             </div>
 
             <p className="text-slate-400 text-[12px] md:text-sm font-bold uppercase tracking-widest text-center">
               © 2026 PDF Machine. Built for privacy & speed.
