@@ -1,3 +1,4 @@
+import ToolSchema from "../components/ToolSchema";
 export const metadata = {
   title: "Compress PDF Online - Reduce PDF File Size Free | PDF Machine",
   description:
@@ -15,5 +16,21 @@ export const metadata = {
 };
 
 export default function CompressPDFLayout({ children }) {
-  return <>{children}</>;
+  return (
+    <>
+      <ToolSchema
+        name="PDF Machine - Compress PDF"
+        description="Reduce PDF file size online with flexible compression options for easier sharing and storage."
+        path="/compress-pdf"
+        features={[
+          "Reduce PDF file size",
+          "Standard PDF optimization",
+          "Strong PDF compression",
+          "Download compressed PDF documents",
+          "No registration required",
+        ]}
+      />
+      {children}
+    </>
+  );
 }

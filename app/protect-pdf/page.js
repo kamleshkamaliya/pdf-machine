@@ -77,22 +77,7 @@ export default function ProtectPDFHub() {
 
   const strength = useMemo(() => getPasswordStrength(password), [password]);
 
-  // ---------- JSON-LD (AI + SEO) ----------
-  const schema = useMemo(
-    () => ({
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      name: "Protect PDF",
-      applicationCategory: "BusinessApplication",
-      operatingSystem: "Web",
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      description:
-        "Protect PDF with a password using AES-256 encryption. Secure processing and auto-delete.",
-      url: "https://YOURDOMAIN.com/protect-pdf",
-      publisher: { "@type": "Organization", name: "PDF Machine" },
-    }),
-    []
-  );
+
 
   // --- HANDLERS ---
   const handleFileChange = (e) => {
@@ -196,11 +181,7 @@ export default function ProtectPDFHub() {
 
   return (
     <>
-      {/* ✅ JSON-LD for AI + SEO */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
+
 
       <div className="pt-15 pb-15 px-4 md:px-6 relative w-full min-h-screen flex flex-col items-center bg-slate-50/50">
         {/* background blobs (brand style) */}

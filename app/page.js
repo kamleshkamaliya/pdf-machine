@@ -6,11 +6,47 @@ import HomeFaq from "./components/HomeFaq";
 
 // ✅ SEO METADATA
 export const metadata = {
-  title: "PDF Machine | Free Online PDF Tools: Merge, Split, Sign & Compress",
-  description: "Fast, secure, and 100% free online PDF tools. Merge, split, compress, sign, and convert PDFs instantly.",
+  title: "PDF Machine | Free Online PDF Tools - PDFMachine.pro",
+  description:
+    "PDFMachine.pro offers 12 free online PDF tools to merge, split, compress, sign, protect, unlock, and convert PDF files, along with AI document tools.",
   alternates: {
-    canonical: "https://pdfmachine.pro",
+    canonical: "https://pdfmachine.pro/",
   },
+  openGraph: {
+    title: "PDF Machine | Free Online PDF Tools",
+    description:
+      "Merge, split, compress, convert, and manage PDF documents online.",
+    url: "https://pdfmachine.pro/",
+    siteName: "PDF Machine",
+    type: "website",
+  },
+};
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://pdfmachine.pro/#organization",
+      name: "PDF Machine",
+      url: "https://pdfmachine.pro/",
+      description:
+        "PDF Machine provides online PDF conversion, document management, and AI-powered document tools.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://pdfmachine.pro/#website",
+      name: "PDF Machine",
+    alternateName: ["PDFMachine", "pdfmachine.pro"],
+      url: "https://pdfmachine.pro/",
+      description:
+        "Free online PDF tools for merging, splitting, compressing, signing, protecting, and converting PDF documents.",
+      inLanguage: "en",
+      publisher: {
+        "@id": "https://pdfmachine.pro/#organization",
+      },
+    },
+  ],
 };
 
 export default function Home() {
@@ -175,9 +211,14 @@ export default function Home() {
     },
   ];
 
-  return (
-    <div className="w-full flex flex-col items-center bg-[#F8FAFC] min-h-screen">
-      
+return (
+  <div className="w-full flex flex-col items-center bg-[#F8FAFC] min-h-screen">
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c"),
+      }}
+    />
       {/* 🟢 HERO SECTION */}
       <section className="pt-18 pb-15 px-6 text-center space-y-6 max-w-5xl animate-in fade-in slide-in-from-bottom-8 duration-700">
         <h1 className="text-4xl md:text-6xl font-bold tracking-tighter text-slate-900 leading-tight">

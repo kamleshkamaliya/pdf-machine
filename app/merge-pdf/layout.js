@@ -1,3 +1,5 @@
+import ToolSchema from "../components/ToolSchema";
+
 export const metadata = {
   title: "Merge PDF Online - Combine PDF Files Free | PDF Machine",
   description:
@@ -15,5 +17,20 @@ export const metadata = {
 };
 
 export default function MergePDFLayout({ children }) {
-  return <>{children}</>;
+  return (
+    <>
+      <ToolSchema
+        name="PDF Machine - Merge PDF"
+        description="Combine multiple PDF files into a single document online for free."
+        path="/merge-pdf"
+        features={[
+          "Combine multiple PDF files",
+          "Arrange PDF files before merging",
+          "Download merged PDF documents",
+          "No registration required",
+        ]}
+      />
+      {children}
+    </>
+  );
 }

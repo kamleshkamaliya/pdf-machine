@@ -21,9 +21,8 @@ export default async function sitemap() {
     "/unlock-pdf",
     "/resume-scorer",
     "/chat-pdf",
-    "/contact",
-    "/privacy-policy",
-    "/terms",
+  "/contact",
+"/privacy-policy",
   ];
 
   const staticEntries = pageRoutes.map((route) => ({

@@ -1,3 +1,5 @@
+import ToolSchema from "../components/ToolSchema";
+
 export const metadata = {
   title: "Split PDF Online - Extract PDF Pages Free | PDF Machine",
   description:
@@ -15,5 +17,21 @@ export const metadata = {
 };
 
 export default function SplitPDFLayout({ children }) {
-  return <>{children}</>;
+  return (
+    <>
+      <ToolSchema
+        name="PDF Machine - Split PDF"
+        description="Split PDF documents and extract individual pages or selected page ranges online for free."
+        path="/split-pdf"
+        features={[
+          "Split PDF documents",
+          "Extract individual pages",
+          "Extract selected page ranges",
+          "Download separate PDF documents",
+          "No registration required",
+        ]}
+      />
+      {children}
+    </>
+  );
 }

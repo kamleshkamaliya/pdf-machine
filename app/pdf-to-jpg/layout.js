@@ -1,3 +1,4 @@
+import ToolSchema from "../components/ToolSchema";
 export const metadata = {
   title: "PDF to JPG Converter Online Free | PDF Machine",
   description:
@@ -13,7 +14,22 @@ export const metadata = {
     type: "website",
   },
 };
-
 export default function PDFToJpgLayout({ children }) {
-  return <>{children}</>;
+  return (
+    <>
+      <ToolSchema
+        name="PDF Machine - PDF to JPG Converter"
+        description="Convert PDF document pages into JPG images online for free."
+        path="/pdf-to-jpg"
+        features={[
+          "Convert PDF pages to JPG images",
+          "Convert multiple PDF documents",
+          "Download converted JPG images",
+          "No software installation required",
+          "No registration required",
+        ]}
+      />
+      {children}
+    </>
+  );
 }

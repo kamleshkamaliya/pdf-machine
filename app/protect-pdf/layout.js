@@ -1,3 +1,4 @@
+import ToolSchema from "../components/ToolSchema";
 export const metadata = {
   title: "Protect PDF Online - Password Protect PDF Files | PDF Machine",
   description:
@@ -16,5 +17,20 @@ export const metadata = {
 };
 
 export default function ProtectPDFLayout({ children }) {
-  return <>{children}</>;
+  return (
+    <>
+      <ToolSchema
+        name="PDF Machine - Protect PDF"
+        description="Add password protection to PDF documents online for free."
+        path="/protect-pdf"
+        features={[
+          "Password protect PDF documents",
+          "Encrypt PDF files",
+          "Download password-protected PDFs",
+          "No software installation required",
+        ]}
+      />
+      {children}
+    </>
+  );
 }

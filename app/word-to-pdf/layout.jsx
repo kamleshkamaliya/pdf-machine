@@ -1,3 +1,5 @@
+import ToolSchema from "../components/ToolSchema";
+
 export const metadata = {
   title: "Word to PDF Converter Online Free | PDF Machine",
   description:
@@ -13,7 +15,22 @@ export const metadata = {
     type: "website",
   },
 };
-
 export default function Layout({ children }) {
-  return <>{children}</>;
+  return (
+    <>
+      <ToolSchema
+        name="PDF Machine - Word to PDF Converter"
+        description="Convert DOC and DOCX Word documents into PDF files online for free."
+        path="/word-to-pdf"
+        features={[
+          "Convert DOC files to PDF",
+          "Convert DOCX files to PDF",
+          "Download converted PDF documents",
+          "No software installation required",
+          "No registration required",
+        ]}
+      />
+      {children}
+    </>
+  );
 }
