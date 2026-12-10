@@ -330,21 +330,21 @@ const handleSendMessage = async (e) => {
                 <UploadCloud size={24} />
               </div>
               <h3 className="text-xl font-bold mb-3">1. Upload Document</h3>
-              <p className="text-slate-500 leading-relaxed">Simply drop your PDF (contracts, resumes, or essays). Our system extracts the text with high accuracy.</p>
+              <p className="text-slate-500 leading-relaxed">Upload a text-based PDF to extract readable document text. Avoid uploading sensitive or confidential documents.</p>
             </div>
             <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all">
               <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style={{ backgroundColor: `${brandColor}15`, color: brandColor }}>
                 <Bot size={24} />
               </div>
               <h3 className="text-xl font-bold mb-3">2. Ask Anything</h3>
-              <p className="text-slate-500 leading-relaxed">Type your question. The AI scans the entire document to find the exact paragraph containing your answer.</p>
+              <p className="text-slate-500 leading-relaxed">Ask a question about your PDF. Relevant portions of the extracted text are selected for AI analysis.</p>
             </div>
             <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all">
               <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style={{ backgroundColor: `${brandColor}15`, color: brandColor }}>
                 <Zap size={24} />
               </div>
               <h3 className="text-xl font-bold mb-3">3. Instant Insights</h3>
-              <p className="text-slate-500 leading-relaxed">Get simplified summaries, bullet points, and actionable checklists derived strictly from your file.</p>
+              <p className="text-slate-500 leading-relaxed">Get AI-generated summaries, explanations, and answers. Verify important information against the original PDF.</p>
             </div>
           </div>
         </div>
@@ -361,7 +361,7 @@ const handleSendMessage = async (e) => {
                Why Professionals Talk to Their Documents
              </h2>
              <p className="text-slate-500 text-lg leading-relaxed mb-6">
-               Whether you are a student facing a 100-page research paper or a lawyer reviewing a dense contract, scrolling to find one specific clause is a waste of time.
+               Explore study guides, public research papers, and other non-confidential PDF documents using AI-powered questions and summaries.
              </p>
              <ul className="space-y-4">
                <li className="flex items-center gap-3 font-medium text-slate-700">
@@ -378,8 +378,8 @@ const handleSendMessage = async (e) => {
           <div className="md:w-1/2 bg-slate-50 p-8 rounded-[3rem] border border-slate-200">
              <div className="bg-white p-8 rounded-3xl shadow-sm text-center">
                 <FileSearch size={48} style={{ color: brandColor }} className="mx-auto mb-4" />
-                <h3 className="text-2xl font-bold text-slate-900 mb-2">100% Accurate Retrieval</h3>
-                <p className="text-slate-500">Our AI is strictly instructed to only answer based on the text provided in your PDF. No guessing, no hallucinations. Just facts.</p>
+                <h3 className="text-2xl font-bold text-slate-900 mb-2">AI-Powered Document Assistance</h3>
+                <p className="text-slate-500">AI answers are generated using selected document text. Responses may contain errors or omit important information.</p>
              </div>
           </div>
         </div>
@@ -389,7 +389,7 @@ const handleSendMessage = async (e) => {
       <section className="py-20 bg-slate-900 text-white text-center">
         <div className="max-w-3xl mx-auto px-4">
           <ShieldCheck size={64} className="mx-auto mb-6 text-green-400" />
-          <h2 className="text-3xl font-extrabold mb-6">Enterprise-Grade Security & Privacy</h2>
+          <h2 className="text-3xl font-extrabold mb-6">Document Processing and Privacy</h2>
           <p className="text-slate-300 text-lg leading-relaxed mb-8">
             PDF text is temporarily processed on our server. Relevant text and questions are sent to Cloudflare Workers AI to generate answers. Avoid uploading confidential or sensitive documents. Free AI usage is subject to a shared daily limit.
           </p>
@@ -409,7 +409,7 @@ const handleSendMessage = async (e) => {
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0 transition duration-300 group-open:-rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" /></svg>
                 </span>
               </summary>
-              <p className="mt-4 leading-relaxed text-slate-600">Yes, you can upload your PDFs and ask questions entirely for free. There is a file size limit (usually 10MB) to ensure our servers remain fast for everyone.</p>
+              <p className="mt-4 leading-relaxed text-slate-600">Yes. PDF Machine offers free AI PDF chat subject to shared daily AI usage and document processing limits.</p>
             </details>
 
             <details className="group bg-white p-6 rounded-2xl border border-slate-200 [&_summary::-webkit-details-marker]:hidden cursor-pointer">
@@ -429,7 +429,7 @@ const handleSendMessage = async (e) => {
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0 transition duration-300 group-open:-rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" /></svg>
                 </span>
               </summary>
-              <p className="mt-4 leading-relaxed text-slate-600">No. We use a strict prompt architecture that forces the AI to answer *only* based on the text provided in your document. If the answer is not in the PDF, the AI will clearly tell you it cannot find it.</p>
+              <p className="mt-4 leading-relaxed text-slate-600">Yes. AI can generate incorrect or incomplete answers even when provided with document text. Always verify important answers against your original PDF.</p>
             </details>
           </div>
         </div>

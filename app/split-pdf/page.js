@@ -648,6 +648,61 @@ export default function SplitPdfPage() {
 
           </section>
 
+        <section className="w-full max-w-4xl mx-auto mt-16 bg-white rounded-3xl p-8 md:p-12 border border-slate-100 shadow-sm space-y-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-6 text-slate-600">
+
+            <div>
+              <h3 className="font-bold text-slate-900">
+                How do I split a PDF online?
+              </h3>
+              <p className="mt-2 leading-relaxed">
+                Upload your PDF, choose Split All Pages or Extract Range, click Split PDF Now, and download the resulting ZIP archive.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-slate-900">
+                What is the maximum PDF size for splitting?
+              </h3>
+              <p className="mt-2 leading-relaxed">
+                PDFMachine.pro supports PDF uploads up to 50 MB and allows up to 500 pages per splitting operation.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-slate-900">
+                Can I extract specific pages from a PDF?
+              </h3>
+              <p className="mt-2 leading-relaxed">
+                Yes. Enter a single page number such as 2 or a continuous page range such as 1-5 using Extract Range.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-slate-900">
+                What is the difference between Split All Pages and Extract Range?
+              </h3>
+              <p className="mt-2 leading-relaxed">
+                Split All Pages creates individual PDF files. Extract Range creates one PDF containing the selected pages. Both results are delivered in a ZIP archive.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-slate-900">
+                Does PDF Machine process files locally?
+              </h3>
+              <p className="mt-2 leading-relaxed">
+                Page count detection happens in your browser. PDF splitting takes place on the server. Avoid uploading confidential documents.
+              </p>
+            </div>
+
+          </div>
+        </section>
+
+
         </div>
 
       </div>

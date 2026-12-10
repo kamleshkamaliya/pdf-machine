@@ -3,6 +3,7 @@
 import "./globals.css";
 import { Inter } from "next/font/google";
 import Link from "next/link";
+import RelatedTools from "./components/RelatedTools";
 import { useState, useLayoutEffect } from "react"; 
 import { usePathname } from "next/navigation";
 import { 
@@ -310,6 +311,7 @@ export default function RootLayout({ children }) {
 
         <main className="flex-1 w-full pt-16 md:pt-20">
            {children}
+           <RelatedTools pathname={pathname} />
         </main>
 
         <footer className="border-t border-gray-100 py-12 bg-white mt-auto w-full">

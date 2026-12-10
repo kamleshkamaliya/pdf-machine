@@ -243,9 +243,6 @@ export default function SignPDF() {
     <div className="min-h-screen bg-[#F8FAFC]">
       
       {/* 🔴 SEO & METADATA */}
-      <title>Sign PDF Online - Free Digital Signature Tool | PDF Machine</title>
-      <meta name="description" content="Sign PDF documents online for free. Add electronic signatures, text, and stamps securely. No registration required. Easy to use and secure." />
-      <meta name="keywords" content="sign pdf, digital signature, electronic signature, free pdf signer, online pdf tools" />
 
 
 
@@ -256,7 +253,7 @@ export default function SignPDF() {
            Sign PDF <span className="text-[#FF3B1D]">Online.</span>
         </h1>
         <p className="text-slate-500 text-lg max-w-2xl mx-auto font-medium">
-          Add your electronic signature to PDF documents easily. Upload, sign, and download in seconds. Secure and 100% free.
+          Add electronic signatures, text, and stamps to PDF documents online for free using browser-based processing.
         </p>
       </section>
 
@@ -458,7 +455,7 @@ export default function SignPDF() {
                           <Upload className="w-8 h-8" />
                       </div>
                       <h4 className="text-xl font-bold text-slate-900 mb-3">1. Upload PDF</h4>
-                      <p className="text-slate-500 text-sm leading-relaxed">Select your file from your device. We support all standard PDF documents securely.</p>
+                      <p className="text-slate-500 text-sm leading-relaxed">Select a supported PDF document from your device.</p>
                   </div>
                   <div className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 text-center">
                       <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm text-[#FF3B1D]">
@@ -472,7 +469,7 @@ export default function SignPDF() {
                           <CheckCircle className="w-8 h-8" />
                       </div>
                       <h4 className="text-xl font-bold text-slate-900 mb-3">3. Download</h4>
-                      <p className="text-slate-500 text-sm leading-relaxed">Place the signature where you want, click download, and get your signed file instantly.</p>
+                      <p className="text-slate-500 text-sm leading-relaxed">Position your signature on the document and download the signed PDF.</p>
                   </div>
               </div>
           </div>
@@ -482,19 +479,19 @@ export default function SignPDF() {
       <section className="py-20 px-6 bg-[#FF3B1D]/5">
           <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
               <div className="space-y-8">
-                  <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900">Secure & Legal Electronic Signatures</h2>
+                  <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900">Browser-Based Electronic Signatures</h2>
                   <div className="space-y-6">
                       <div className="flex gap-4">
                           <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center shrink-0 text-[#FF3B1D] shadow-sm"><Shield className="w-6 h-6"/></div>
                           <div>
-                              <h5 className="font-bold text-slate-900 text-lg">100% Secure</h5>
-                              <p className="text-slate-500 text-sm mt-1">Files are processed locally in your browser. No data is stored on our servers.</p>
+                              <h5 className="font-bold text-slate-900 text-lg">Browser-Based Processing</h5>
+                              <p className="text-slate-500 text-sm mt-1">The signing operation processes your PDF directly in your browser.</p>
                           </div>
                       </div>
                       <div className="flex gap-4">
                           <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center shrink-0 text-[#FF3B1D] shadow-sm"><FileText className="w-6 h-6"/></div>
                           <div>
-                              <h5 className="font-bold text-slate-900 text-lg">Multi-Format Support</h5>
+                              <h5 className="font-bold text-slate-900 text-lg">Multiple Document Uses</h5>
                               <p className="text-slate-500 text-sm mt-1">Sign contracts, invoices, agreements, and forms with ease.</p>
                           </div>
                       </div>
@@ -506,13 +503,13 @@ export default function SignPDF() {
                          <span className="font-bold text-slate-700">Is it free?</span>
                          <Plus className="w-5 h-5 text-[#FF3B1D]" />
                      </div>
-                     <p className="text-slate-500 text-sm">Yes, Sign PDF is completely free to use without any limits.</p>
+                     <p className="text-slate-500 text-sm">Yes. PDF Machine offers free electronic PDF signing. Performance depends on document size and available device memory.</p>
                      
                      <div className="flex items-center justify-between border-b border-slate-50 pb-4 pt-2">
                          <span className="font-bold text-slate-700">Can I sign on mobile?</span>
                          <Plus className="w-5 h-5 text-[#FF3B1D]" />
                      </div>
-                     <p className="text-slate-500 text-sm">Absolutely! Our tool is fully responsive and works on iPhone and Android.</p>
+                     <p className="text-slate-500 text-sm">Yes. You can access the Sign PDF tool using a modern mobile browser.</p>
                  </div>
               </div>
           </div>

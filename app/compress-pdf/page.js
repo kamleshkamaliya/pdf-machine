@@ -888,6 +888,61 @@ export default function CompressPDFHub() {
 
         </section>
 
+        <section className="w-full max-w-4xl mx-auto mt-16 bg-white rounded-3xl p-8 md:p-12 border border-slate-100 shadow-sm space-y-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-6 text-slate-600">
+
+            <div>
+              <h3 className="font-bold text-slate-900">
+                How do I compress a PDF online?
+              </h3>
+              <p className="mt-2 leading-relaxed">
+                Upload a PDF, choose Standard Optimization or Strong Compression, and download the resulting document.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-slate-900">
+                What is the maximum file size for PDF compression?
+              </h3>
+              <p className="mt-2 leading-relaxed">
+                PDFMachine.pro accepts PDF files up to 50 MB. Strong Compression supports documents containing up to 500 pages.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-slate-900">
+                Can I compress a PDF to 100 KB or 200 KB?
+              </h3>
+              <p className="mt-2 leading-relaxed">
+                The Strong Compression tool offers target sizes of 100 KB, 200 KB, 500 KB, and 1 MB. Reaching the selected size depends on the original document.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-slate-900">
+                Does PDF compression reduce quality?
+              </h3>
+              <p className="mt-2 leading-relaxed">
+                Standard Optimization compresses PDF streams without reducing image quality. Strong Compression may reduce embedded image quality to achieve a smaller file.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-bold text-slate-900">
+                What happens if compression cannot reduce the file size?
+              </h3>
+              <p className="mt-2 leading-relaxed">
+                PDF Machine returns the original PDF when the compressed result is not smaller than the original document.
+              </p>
+            </div>
+
+          </div>
+        </section>
+
+
       </main>
     </>
   );

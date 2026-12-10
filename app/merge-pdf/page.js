@@ -79,7 +79,7 @@ export default function MergePDF() {
             Merge <span className="text-[#FF3B1D]">PDF</span> Files
           </h1>
           <p className="text-slate-500 text-base md:text-lg font-medium">
-            Combine multiple documents into a single PDF file securely.
+            Merge 2 to 20 PDF files into one document online for free. The combined upload size must not exceed 50 MB.
           </p>
         </div>
 
@@ -159,7 +159,7 @@ export default function MergePDF() {
                   <div className="space-y-3">
                       <div className="text-2xl font-bold text-[#FF3B1D]">02.</div>
                       <h4 className="font-bold text-slate-800 uppercase text-sm">Process</h4>
-                      <p className="text-slate-500 text-sm font-medium">Our secure server merges your documents into a single PDF instantly.</p>
+                      <p className="text-slate-500 text-sm font-medium">Click Merge Files Now to combine your selected PDF documents in the displayed file order.</p>
                   </div>
                   <div className="space-y-3">
                       <div className="text-2xl font-bold text-[#FF3B1D]">03.</div>
@@ -170,15 +170,49 @@ export default function MergePDF() {
           </section>
 
           <section className="bg-white rounded-3xl p-8 md:p-12 border border-slate-100 shadow-sm space-y-6">
-              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight">Secure PDF Merging</h2>
+              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight">PDF Processing and Privacy</h2>
               <p className="text-slate-500 font-medium leading-relaxed">
-                  PDF Machine ensures the highest level of document security. All file transfers are encrypted with SSL technology and your documents are automatically deleted from our servers within 60 minutes of processing.
+                  PDFMachine.pro uses server-side PDF processing with PDFCPU and a QPDF fallback for supported validation errors. Temporary files are scheduled for cleanup after processing. Avoid uploading sensitive or confidential documents.
               </p>
               <div className="flex flex-wrap gap-4 pt-2">
-                  <span className="bg-slate-50 px-4 py-2 rounded-full border border-slate-100 text-[10px] font-bold text-slate-600 uppercase">Privacy Protected</span>
-                  <span className="bg-slate-50 px-4 py-2 rounded-full border border-slate-100 text-[10px] font-bold text-slate-600 uppercase">SSL Encrypted</span>
+                  <span className="bg-slate-50 px-4 py-2 rounded-full border border-slate-100 text-[10px] font-bold text-slate-600 uppercase">Temporary File Cleanup</span>
+                  <span className="bg-slate-50 px-4 py-2 rounded-full border border-slate-100 text-[10px] font-bold text-slate-600 uppercase">HTTPS Connection</span>
               </div>
           </section>
+
+          <section className="bg-white rounded-3xl p-8 md:p-12 border border-slate-100 shadow-sm space-y-6">
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
+              Frequently Asked Questions
+            </h2>
+
+            <div className="space-y-5 text-slate-600">
+              <div>
+                <h3 className="font-bold text-slate-900">How do I merge PDF files online?</h3>
+                <p>Select your PDF files, click Merge Files Now, and download the combined PDF document.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900">How many PDF files can I merge at once?</h3>
+                <p>PDFMachine.pro supports merging between 2 and 20 PDF files per request, with a combined upload limit of 50 MB.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900">Is PDF merging free?</h3>
+                <p>Yes. PDF Machine offers free online PDF merging without requiring an account or paid subscription.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900">Can I merge PDFs on my mobile phone?</h3>
+                <p>You can access the Merge PDF tool using a modern mobile web browser without installing desktop software.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900">Which PDF engines does PDF Machine use?</h3>
+                <p>PDF Machine uses PDFCPU as its primary merging engine and QPDF as a fallback for supported validation errors.</p>
+              </div>
+            </div>
+          </section>
+
         </div>
       </div>
     </>

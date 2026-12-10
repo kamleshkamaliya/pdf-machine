@@ -815,12 +815,12 @@ export default function PdfToWordClient() {
 
             <FaqItem
               question="Is PDF to Word conversion free?"
-              answer="Standard conversion and OCR are free to use within the supported file size and page limits."
+              answer="PDFMachine.pro offers free PDF to Word conversion for files up to 50 MB. Standard conversion supports up to 100 pages, while English OCR supports up to 10 pages."
             />
 
             <FaqItem
               question="Will the Word document look exactly like the PDF?"
-              answer="The converter attempts to preserve text, tables and document structure. Complex layouts, custom fonts and spacing may change."
+              answer="Standard conversion attempts to preserve text, tables and document structure. Complex layouts, fonts and spacing may change. OCR primarily extracts recognized English text."
             />
 
             <FaqItem
@@ -830,7 +830,7 @@ export default function PdfToWordClient() {
 
             <FaqItem
               question="What happens to my uploaded files?"
-              answer="Standard and OCR conversions run on our server. Temporary processing files are removed when processing finishes under normal operation."
+              answer="Standard and OCR conversions run on our server. Temporary file cleanup is attempted after processing. Avoid uploading sensitive or confidential documents."
             />
 
             <FaqItem

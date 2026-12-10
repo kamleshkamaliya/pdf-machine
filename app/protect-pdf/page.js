@@ -195,7 +195,7 @@ export default function ProtectPDFHub() {
               Protect <span className="text-blue-600">PDF</span> Hub
             </h1>
             <p className="text-slate-500 mt-3 text-base md:text-lg font-medium max-w-2xl mx-auto">
-              Add password protection to your PDF (AES-256). Secure processing with auto-delete.
+              Password-protect PDF documents online using AES-256 encryption.
             </p>
           </div>
 
@@ -461,7 +461,7 @@ export default function ProtectPDFHub() {
                 <div className="text-2xl font-bold text-blue-600">03.</div>
                 <h4 className="font-bold text-slate-800 uppercase text-sm">Download</h4>
                 <p className="text-slate-500 text-sm font-medium">
-                  Download your protected PDF instantly.
+                  Download your password-protected PDF after processing.
                 </p>
               </div>
             </div>
@@ -484,17 +484,17 @@ export default function ProtectPDFHub() {
               </div>
               <div>
                 <p className="font-bold text-slate-900">Can I recover a forgotten password?</p>
-                <p>No. If you forget the password, the PDF cannot be opened.</p>
+                <p>PDF Machine does not provide password recovery. Keep your password in a safe place.</p>
               </div>
             </div>
           </section>
 
           <section className="bg-white rounded-[2.5rem] p-8 md:p-12 border border-slate-100 shadow-sm text-center space-y-4">
             <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight text-center">
-              Fast & Secure Processing
+              PDF Encryption and Processing
             </h2>
             <p className="text-slate-500 font-medium text-sm md:text-base leading-relaxed max-w-2xl mx-auto text-center">
-              At PDF Machine, privacy is our mission. All transfers are encrypted and your documents are automatically deleted after 60 minutes.
+              PDFMachine.pro uses QPDF for server-side AES-256 encryption and attempts to remove temporary files after processing. Avoid uploading sensitive documents.
             </p>
           </section>
         </div>

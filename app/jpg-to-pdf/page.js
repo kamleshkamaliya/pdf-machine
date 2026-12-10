@@ -82,7 +82,7 @@ export default function JpgToPdfPage() {
                JPG to <span className="text-[#FF3B1D]">PDF.</span>
              </h1>
              <p className="text-slate-500 mt-3 text-base md:text-lg font-medium max-w-2xl mx-auto">
-               Combine your images into a single PDF document.
+               Convert JPG, PNG, and supported WebP images into a single PDF with searchable text using OCR.
              </p>
           </div>
 
@@ -175,7 +175,7 @@ export default function JpgToPdfPage() {
                   <div className="space-y-4">
                       <div className="text-2xl font-bold text-[#FF3B1D] bg-orange-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto border border-orange-100 uppercase">1</div>
                       <h4 className="font-bold text-slate-800 uppercase text-sm">Upload Images</h4>
-                      <p className="text-slate-500 text-sm font-medium leading-relaxed">Select JPG, PNG, or other image files from your device that you want to merge into a PDF.</p>
+                      <p className="text-slate-500 text-sm font-medium leading-relaxed">Select JPG, PNG, or supported WebP images from your device.</p>
                   </div>
                   <div className="space-y-4">
                       <div className="text-2xl font-bold text-[#FF3B1D] bg-orange-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto border border-orange-100 uppercase">2</div>
@@ -185,31 +185,61 @@ export default function JpgToPdfPage() {
                   <div className="space-y-4">
                       <div className="text-2xl font-bold text-[#FF3B1D] bg-orange-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto border border-orange-100 uppercase">3</div>
                       <h4 className="font-bold text-slate-800 uppercase text-sm">Get PDF</h4>
-                      <p className="text-slate-500 text-sm font-medium leading-relaxed">Click 'Convert' and our secure server will generate your high-quality PDF document instantly.</p>
+                      <p className="text-slate-500 text-sm font-medium leading-relaxed">Start conversion to generate a PDF using Tesseract OCR.</p>
                   </div>
               </div>
           </section>
 
           <section className="bg-white rounded-[2.5rem] p-8 md:p-12 border border-slate-100 shadow-sm flex flex-col md:flex-row gap-10 items-center">
               <div className="flex-1 space-y-6 text-center md:text-left">
-                  <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase leading-tight tracking-tight">Secure Image <br/><span className="text-[#FF3B1D]">Conversion.</span></h2>
-                  <p className="text-slate-500 font-medium text-sm md:text-base leading-relaxed">PDF Machine provides 100% private image conversion. Your files are encrypted with SSL and automatically deleted after 60 minutes to ensure your data stays safe.</p>
+                  <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase leading-tight tracking-tight">Searchable Image <br/><span className="text-[#FF3B1D]">Conversion.</span></h2>
+                  <p className="text-slate-500 font-medium text-sm md:text-base leading-relaxed">PDFMachine.pro uses server-side Tesseract OCR to convert images into PDFs with searchable text. Recognition accuracy depends on image quality.</p>
                   <div className="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
                       <div className="flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-full border border-slate-100">
                           <Zap className="w-4 h-4 text-[#FF3B1D]" />
-                          <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">Fast Process</span>
+                          <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">OCR Processing</span>
                       </div>
                       <div className="flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-full border border-slate-100">
                           <Lock className="w-4 h-4 text-[#FF3B1D]" />
-                          <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">SSL Secure</span>
+                          <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">HTTPS Connection</span>
                       </div>
                   </div>
               </div>
               <div className="flex-1 w-full bg-orange-50/50 rounded-3xl p-8 border border-orange-100 text-center">
                   <ShieldCheck className="w-12 h-12 text-[#FF3B1D] mx-auto opacity-30 mb-4" />
-                  <p className="text-slate-700 text-[10px] font-bold uppercase tracking-widest italic leading-relaxed">"The most secure way to merge photos into a professional document instantly."</p>
+                  <p className="text-slate-700 text-[10px] font-bold uppercase tracking-widest italic leading-relaxed">Combine images into one searchable PDF document.</p>
               </div>
           </section>
+
+          <section className="bg-white rounded-3xl p-8 md:p-12 border border-slate-100 shadow-sm space-y-6">
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
+              Frequently Asked Questions
+            </h2>
+            <div className="space-y-6 text-slate-600">
+
+              <div>
+                <h3 className="font-bold text-slate-900">How do I convert JPG to PDF?</h3>
+                <p className="mt-2 leading-relaxed">Select your images, arrange them in the desired order, start conversion, and download the resulting PDF.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900">Can I combine multiple images into one PDF?</h3>
+                <p className="mt-2 leading-relaxed">Yes. PDFMachine.pro combines selected images into a single PDF document.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900">Does JPG to PDF support OCR?</h3>
+                <p className="mt-2 leading-relaxed">Yes. PDF Machine uses Tesseract OCR to generate searchable text. Recognition accuracy depends on image quality.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900">Can I convert PNG images to PDF?</h3>
+                <p className="mt-2 leading-relaxed">Yes. The image converter accepts JPG and PNG images, as well as supported WebP images.</p>
+              </div>
+
+            </div>
+          </section>
+
         </div>
       </div>
     </>

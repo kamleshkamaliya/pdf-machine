@@ -9,19 +9,19 @@ function FaqItem({ question, answer }) {
 
   return (
     <div className="border-b border-slate-100 last:border-0 transition-all duration-300">
-      <button 
+      <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-full py-4 md:py-6 flex items-center justify-between text-left cursor-pointer group"
       >
         <span className={`text-[14px] md:text-[16px] font-bold tracking-tight transition-colors duration-300 ${isOpen ? 'text-[#FF3B1D]' : 'text-slate-800 group-hover:text-slate-900'}`}>
           {question}
         </span>
-        
+
         <div className={`p-1.5 rounded-full transition-all duration-300 ${isOpen ? 'bg-orange-50 text-[#FF3B1D] rotate-180' : 'bg-slate-50 text-slate-400 group-hover:bg-slate-100'}`}>
            <ChevronDown className="w-4 h-4" />
         </div>
       </button>
-      
+
       <div className={`transition-all duration-500 ease-in-out overflow-hidden ${isOpen ? 'max-h-96 opacity-100 pb-6' : 'max-h-0 opacity-0'}`}>
         <p className="text-slate-500 font-medium leading-relaxed text-[13px] md:text-[15px] max-w-[90%]">
           {answer}
@@ -94,7 +94,7 @@ export default function UnlockPDFClient() {
             Unlock PDF Online
           </h1>
           <p className="text-slate-600 mt-4 text-lg max-w-2xl mx-auto">
-            Remove passwords, decryption, and security restrictions from your PDF documents instantly without losing any data quality.
+            Remove password protection from PDF documents you are authorized to unlock using the correct existing password.
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export default function UnlockPDFClient() {
                       <FileText className="text-red-500" size={36} />
                     </div>
                     <p className="text-lg text-slate-700 font-bold mb-1">Click to upload or drag & drop</p>
-                    <p className="text-sm text-slate-400 font-medium tracking-wide">Secure PDF Upload (Max 20MB)</p>
+                    <p className="text-sm text-slate-400 font-medium tracking-wide">PDF Upload (Max 50 MB)</p>
                   </div>
                   <input type="file" className="hidden" accept=".pdf" onChange={handleFileChange} />
                 </label>
@@ -163,7 +163,7 @@ export default function UnlockPDFClient() {
               </div>
               <h2 className="text-3xl font-black text-slate-900 mb-3 tracking-tight">Decryption Successful!</h2>
               <p className="text-slate-500 text-lg mb-10 font-medium">Your PDF is now unlocked and ready for use.</p>
-              
+
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a
                   href={downloadUrl}
@@ -215,8 +215,8 @@ export default function UnlockPDFClient() {
                   <Zap size={24} />
                 </div>
                 <div>
-                  <h4 className="text-xl font-bold mb-2">Blazing Fast Speed</h4>
-                  <p className="text-slate-400 leading-relaxed">Our advanced cloud decryption technology removes restrictions in seconds, no matter how complex the encryption.</p>
+                  <h4 className="text-xl font-bold mb-2">Online PDF Unlocking</h4>
+                  <p className="text-slate-400 leading-relaxed">PDF Machine uses QPDF to decrypt supported PDF documents using the correct existing password.</p>
                 </div>
               </div>
               <div className="flex gap-5">
@@ -224,8 +224,8 @@ export default function UnlockPDFClient() {
                   <EyeOff size={24} />
                 </div>
                 <div>
-                  <h4 className="text-xl font-bold mb-2">Privacy First Policy</h4>
-                  <p className="text-slate-400 leading-relaxed">Your files are encrypted during transit and automatically deleted from our servers after processing. We never store your data.</p>
+                  <h4 className="text-xl font-bold mb-2">Document Processing</h4>
+                  <p className="text-slate-400 leading-relaxed">PDF files are processed on the server, and temporary file cleanup is attempted after processing. Avoid uploading confidential documents.</p>
                 </div>
               </div>
               <div className="flex gap-5">
@@ -233,8 +233,8 @@ export default function UnlockPDFClient() {
                   <CheckCircle2 size={24} />
                 </div>
                 <div>
-                  <h4 className="text-xl font-bold mb-2">All Restrictions Removed</h4>
-                  <p className="text-slate-400 leading-relaxed">Say goodbye to "Print Disabled" or "Edit Locked" messages. Get full access to your PDF content instantly.</p>
+                  <h4 className="text-xl font-bold mb-2">Authorized PDF Access</h4>
+                  <p className="text-slate-400 leading-relaxed">Remove supported password protection from documents you have permission to modify.</p>
                 </div>
               </div>
               <div className="flex gap-5">
@@ -242,8 +242,8 @@ export default function UnlockPDFClient() {
                   <ShieldCheck size={24} />
                 </div>
                 <div>
-                  <h4 className="text-xl font-bold mb-2">No Quality Loss</h4>
-                  <p className="text-slate-400 leading-relaxed">We unlock the file structure without altering images, fonts, or formatting. Your PDF stays perfect.</p>
+                  <h4 className="text-xl font-bold mb-2">Document Content Preservation</h4>
+                  <p className="text-slate-400 leading-relaxed">PDF decryption does not intentionally compress images or convert document pages.</p>
                 </div>
               </div>
             </div>
@@ -255,27 +255,27 @@ export default function UnlockPDFClient() {
           <h2 className="text-3xl font-black text-center text-slate-900 mb-10 flex items-center justify-center gap-3">
             <HelpCircle className="text-[#FF3B1D]" /> Frequently Asked Questions
           </h2>
-          
+
           <div className="bg-white rounded-[2.5rem] p-4 md:p-10 shadow-[0_10px_50px_rgba(0,0,0,0.03)] border border-slate-50">
-            <FaqItem 
-              question="Is it safe to unlock my PDF here?" 
-              answer="Yes. PDF Machine uses SSL encryption and automated deletion protocols. Your files are processed securely and are never stored on our servers permanently." 
+            <FaqItem
+              question="Is it safe to unlock my PDF here?"
+              answer="PDFMachine.pro uses HTTPS for data transfer and attempts to remove temporary processing files. Avoid uploading sensitive documents."
             />
-            <FaqItem 
-              question="Do I need to install any software to remove PDF passwords?" 
-              answer="No, our tool is 100% web-based. You can remove PDF passwords on Chrome, Safari, or Firefox without downloading any third-party software." 
+            <FaqItem
+              question="Do I need to install any software to remove PDF passwords?"
+              answer="No, our tool is 100% web-based. You can remove PDF passwords on Chrome, Safari, or Firefox without downloading any third-party software."
             />
-            <FaqItem 
-              question="Can I unlock a PDF if I don't know the password?" 
-              answer="To remove encryption and restrictions, you must provide the correct current password. We prioritize document security and do not support unauthorized password cracking." 
+            <FaqItem
+              question="Can I unlock a PDF if I don't know the password?"
+              answer="To remove encryption and restrictions, you must provide the correct current password. We prioritize document security and do not support unauthorized password cracking."
             />
-            <FaqItem 
-              question="Will unlocking a PDF affect its original quality?" 
-              answer="Absolutely not. Our decryption process only removes the security layer. Your text, images, and formatting will remain exactly as they were in the original file." 
+            <FaqItem
+              question="Will unlocking a PDF affect its original quality?"
+              answer="The tool removes PDF encryption without intentionally reducing image quality. Review the resulting document after downloading."
             />
-            <FaqItem 
-              question="Can I unlock password-protected PDFs on my mobile?" 
-              answer="Yes! PDF Machine is fully optimized for mobile devices. You can upload, decrypt, and download PDFs directly from your iPhone, iPad, or Android device." 
+            <FaqItem
+              question="Can I unlock password-protected PDFs on my mobile?"
+              answer="Yes! PDF Machine is fully optimized for mobile devices. You can upload, decrypt, and download PDFs directly from your iPhone, iPad, or Android device."
             />
           </div>
         </div>

@@ -87,7 +87,7 @@ if (!data || typeof data.overall_score !== "number") {
               Smart AI Resume Check
             </h1>
             <p className="text-slate-500 text-lg max-w-2xl mx-auto leading-relaxed mb-10">
-              Is your resume invisible to recruiters? Get a free <strong>AI SEO Audit</strong> and ATS score in seconds.
+              Get free <strong>AI-powered resume feedback</strong>, an estimated score, and suggestions for improving your resume.
             </p>
             
             {/* MAIN TOOL CARD */}
@@ -200,7 +200,7 @@ if (!data || typeof data.overall_score !== "number") {
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-3xl font-extrabold text-slate-900 mb-4">How Our AI Resume Checker Works</h2>
-            <p className="text-slate-500 max-w-2xl mx-auto">We use advanced NLP (Natural Language Processing) to simulate how a corporate recruiter's ATS (Applicant Tracking System) reads your file.</p>
+            <p className="text-slate-500 max-w-2xl mx-auto">PDFMachine.pro analyzes extracted resume text using AI and provides estimated scores and improvement suggestions.</p>
           </div>
           
           <div className="grid md:grid-cols-3 gap-8">
@@ -216,7 +216,7 @@ if (!data || typeof data.overall_score !== "number") {
                 <BrainCircuit size={24} />
               </div>
               <h3 className="text-xl font-bold mb-3">2. AI Scan</h3>
-              <p className="text-slate-500 leading-relaxed">Our AI scans for "Hard Skills," readability, and formatting errors that confuse standard ATS software.</p>
+              <p className="text-slate-500 leading-relaxed">AI reviews extracted resume text for relevant skills, content, and potential improvements.</p>
             </div>
             <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all">
               <div className="w-12 h-12 bg-green-100 text-green-600 rounded-xl flex items-center justify-center mb-6">
@@ -237,17 +237,17 @@ if (!data || typeof data.overall_score !== "number") {
                 The Hidden Barrier
              </div>
              <h2 className="text-4xl font-extrabold text-slate-900 mb-6 leading-tight">
-               Why 75% of Resumes Are Rejected by Robots
+               How to Improve Your Resume for ATS Compatibility
              </h2>
              <p className="text-slate-500 text-lg leading-relaxed mb-6">
-               Most companies use <strong>Applicant Tracking Systems (ATS)</strong> to filter candidates before a human ever sees them. If your resume lacks specific SEO keywords or has complex formatting, you get auto-rejected.
+               <strong>Applicant Tracking Systems (ATS)</strong> help employers manage job applications. Clear formatting and relevant skills may improve resume readability, but hiring decisions depend on each employer.
              </p>
              <ul className="space-y-4">
                <li className="flex items-center gap-3 font-medium text-slate-700">
                  <CheckCircle2 className="text-green-500" /> Parsability Check (Can robots read it?)
                </li>
                <li className="flex items-center gap-3 font-medium text-slate-700">
-                 <CheckCircle2 className="text-green-500" /> Keyword Density Analysis
+                 <CheckCircle2 className="text-green-500" /> Relevant Skills and Keyword Feedback
                </li>
                <li className="flex items-center gap-3 font-medium text-slate-700">
                  <CheckCircle2 className="text-green-500" /> Measurable Impact Scoring
@@ -296,22 +296,22 @@ if (!data || typeof data.overall_score !== "number") {
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0 transition duration-300 group-open:-rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" /></svg>
                 </span>
               </summary>
-              <p className="mt-4 leading-relaxed text-slate-600">Yes, our resume scorer is completely free to use. We believe everyone deserves a fair chance at landing their dream job without paying for basic analysis.</p>
+              <p className="mt-4 leading-relaxed text-slate-600">Yes. PDF Machine offers free AI resume feedback for PDF files up to 5 MB. Shared daily AI usage limits apply.</p>
             </details>
 
             <details className="group bg-white p-6 rounded-2xl border border-slate-200 [&_summary::-webkit-details-marker]:hidden cursor-pointer">
               <summary className="flex items-center justify-between gap-1.5 font-bold text-slate-900 text-lg">
-                What is a good ATS score?
+                How accurate is the AI resume score?
                 <span className="shrink-0 rounded-full bg-slate-50 p-1.5 text-slate-900 sm:p-3 group-open:bg-slate-100">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0 transition duration-300 group-open:-rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" /></svg>
                 </span>
               </summary>
-              <p className="mt-4 leading-relaxed text-slate-600">A score above <strong>80/100</strong> is considered excellent and indicates your resume is highly readable by bots. A score below 60 usually means you have formatting issues or missing keywords.</p>
+              <p className="mt-4 leading-relaxed text-slate-600">The score is an AI-generated estimate, not an official employer ATS score. Use the feedback as a guide rather than a prediction of hiring decisions.</p>
             </details>
 
             <details className="group bg-white p-6 rounded-2xl border border-slate-200 [&_summary::-webkit-details-marker]:hidden cursor-pointer">
               <summary className="flex items-center justify-between gap-1.5 font-bold text-slate-900 text-lg">
-                Do you store my resume data?
+                How is my resume data processed?
                 <span className="shrink-0 rounded-full bg-slate-50 p-1.5 text-slate-900 sm:p-3 group-open:bg-slate-100">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0 transition duration-300 group-open:-rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" /></svg>
                 </span>

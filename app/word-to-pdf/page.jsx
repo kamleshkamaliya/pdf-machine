@@ -6,7 +6,7 @@ import {
   LayoutTemplate, Shield, Zap, FileType, ChevronDown, X 
 } from "lucide-react";
 
-// --- FAQ Component (Aapke Design Wala) ---
+// --- FAQ Component ---
 function FaqItem({ question, answer }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -102,7 +102,7 @@ export default function WordToPdfPage() {
           </h1>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed text-[13px] md:text-[15px]">
             Make your DOC and DOCX files easy to read and share. 
-            Convert them to PDF instantly while preserving the original layout.
+            Convert Word documents up to 50 MB into PDF using LibreOffice.
           </p>
 
           {/* Tool Card */}
@@ -176,13 +176,13 @@ export default function WordToPdfPage() {
           <div className="grid md:grid-cols-3 gap-8 text-left">
             <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
               <div className="w-16 h-16 bg-orange-100 text-[#ff3b1d] rounded-2xl flex items-center justify-center mb-6"><LayoutTemplate size={32} /></div>
-              <h3 className="text-xl font-bold mb-3">Keeps Formatting Intact</h3>
-              <p className="text-slate-500 font-medium leading-relaxed text-[13px] md:text-[15px]">Our technology ensures your fonts, images, and layout remain exactly as they were in the Word document.</p>
+              <h3 className="text-xl font-bold mb-3">Document Formatting</h3>
+              <p className="text-slate-500 font-medium leading-relaxed text-[13px] md:text-[15px]">LibreOffice attempts to preserve document formatting. Results may vary depending on fonts and document complexity.</p>
             </div>
             <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
               <div className="w-16 h-16 bg-orange-100 text-[#ff3b1d] rounded-2xl flex items-center justify-center mb-6"><Shield size={32} /></div>
-              <h3 className="text-xl font-bold mb-3">100% Secure & Private</h3>
-              <p className="text-slate-500 font-medium leading-relaxed text-[13px] md:text-[15px]">Privacy is our top priority. Files are processed securely and deleted automatically after conversion.</p>
+              <h3 className="text-xl font-bold mb-3">Document Processing</h3>
+              <p className="text-slate-500 font-medium leading-relaxed text-[13px] md:text-[15px]">Word documents are processed on the server. Temporary file cleanup is attempted after conversion. Avoid uploading sensitive documents.</p>
             </div>
             <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
               <div className="w-16 h-16 bg-orange-100 text-[#ff3b1d] rounded-2xl flex items-center justify-center mb-6"><FileType size={32} /></div>
@@ -209,7 +209,7 @@ export default function WordToPdfPage() {
               <div className="flex-shrink-0 w-12 h-12 bg-[#ff3b1d] text-white rounded-full flex items-center justify-center font-bold text-xl shadow-lg shadow-[#ff3b1d]/20">2</div>
               <div>
                 <h3 className="text-xl font-bold text-slate-900 mb-2">Wait for conversion</h3>
-                <p className="text-slate-500 font-medium leading-relaxed text-[13px] md:text-[15px]">Our tool automatically converts your file while preserving the original layout. It usually takes less than 5 seconds.</p>
+                <p className="text-slate-500 font-medium leading-relaxed text-[13px] md:text-[15px]">LibreOffice converts your Word document to PDF. Processing time depends on document size and complexity.</p>
               </div>
             </div>
             <div className="flex gap-6 items-start">
@@ -228,10 +228,10 @@ export default function WordToPdfPage() {
         <div className="max-w-4xl mx-auto px-4">
           <h2 className="text-3xl sm:text-4xl font-extrabold mb-12 text-center tracking-tight">Frequently Asked Questions</h2>
           <div className="bg-white rounded-[2.5rem] p-6 md:p-10 shadow-[0_10px_50px_rgba(0,0,0,0.03)] border border-slate-50">
-             <FaqItem question="1. Is this Word to PDF converter free?" answer="Yes! PDF Machine is completely free to use. You can convert unlimited Word documents without paying a single cent." />
-             <FaqItem question="2. Will my formatting get messed up?" answer="No. We use advanced engines (Adobe & LibreOffice) to ensure your PDF looks exactly like your Word document." />
-             <FaqItem question="3. Is it safe to upload my private documents?" answer="Absolutely. Files are processed securely and are automatically deleted shortly after conversion." />
-             <FaqItem question="4. Does this work on Mobile phones?" answer="Yes! Our platform is fully responsive and works perfectly on iPhone, Android, and tablets." />
+             <FaqItem question="1. Is this Word to PDF converter free?" answer="Yes. PDFMachine.pro offers free Word to PDF conversion with a maximum upload size of 50 MB per document." />
+             <FaqItem question="2. Will my formatting get messed up?" answer="LibreOffice attempts to preserve the original layout, but fonts and formatting may differ. Review the converted PDF before sharing." />
+             <FaqItem question="3. Is it safe to upload my private documents?" answer="Files are processed on the server using HTTPS transfers. Avoid uploading sensitive documents and review the Privacy Policy." />
+             <FaqItem question="4. Does this work on Mobile phones?" answer="You can access the Word to PDF converter using a modern mobile or desktop browser." />
           </div>
         </div>
       </section>

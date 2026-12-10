@@ -94,7 +94,7 @@ export default function PdfToJpgDesign() {
         <div className="w-full max-w-3xl px-6 z-10">
           <div className="text-center mb-10">
              <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight uppercase">PDF to <span className="text-[#FF3B1D]">JPG.</span></h1>
-             <p className="text-slate-500 mt-3 text-lg font-medium max-w-2xl mx-auto">Convert multiple PDFs into high-quality images.</p>
+             <p className="text-slate-500 mt-3 text-lg font-medium max-w-2xl mx-auto">Convert PDF pages into JPG images at 300 DPI. Select up to 10 PDF documents at a time.</p>
           </div>
 
           <div className="w-full bg-white/90 backdrop-blur-xl rounded-[2.5rem] p-8 md:p-12 md:pt-5 shadow-2xl shadow-orange-500/10 ring-1 ring-white/60 border border-white/40">
@@ -145,7 +145,7 @@ export default function PdfToJpgDesign() {
                   <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-6" />
                   <h2 className="text-3xl font-extrabold text-slate-900 mb-2 uppercase">Success!</h2>
                   <div className="flex flex-col gap-3 px-2">
-                     <a href={downloadUrl} download={fileType === 'zip' ? "converted_images.zip" : "page.jpg"} className="w-full py-4 bg-[#FF3B1D] hover:bg-orange-600 text-white font-bold text-xl rounded-xl shadow-xl flex items-center justify-center cursor-pointer uppercase tracking-wide transition-all active:scale-95">Download PDF</a>
+                     <a href={downloadUrl} download={fileType === 'zip' ? "converted_images.zip" : "page.jpg"} className="w-full py-4 bg-[#FF3B1D] hover:bg-orange-600 text-white font-bold text-xl rounded-xl shadow-xl flex items-center justify-center cursor-pointer uppercase tracking-wide transition-all active:scale-95">{fileType === 'zip' ? 'Download ZIP' : 'Download JPG'}</a>
                      <button onClick={resetAll} className="w-full py-3 text-slate-400 font-bold text-xs cursor-pointer uppercase">Convert More Files</button>
                   </div>
                </div>
@@ -165,23 +165,53 @@ export default function PdfToJpgDesign() {
                   </div>
                   <div className="space-y-4">
                       <div className="text-2xl font-bold text-[#FF3B1D] bg-orange-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto border border-orange-100">2</div>
-                      <h4 className="font-bold text-slate-800 uppercase text-sm">Instant Process</h4>
-                      <p className="text-slate-500 text-sm font-medium leading-relaxed">Click convert and our high-speed engine will extract every page into a crisp image.</p>
+                      <h4 className="font-bold text-slate-800 uppercase text-sm">Convert Pages</h4>
+                      <p className="text-slate-500 text-sm font-medium leading-relaxed">Click Convert to JPG to render PDF pages as images using Poppler.</p>
                   </div>
                   <div className="space-y-4">
                       <div className="text-2xl font-bold text-[#FF3B1D] bg-orange-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto border border-orange-100">3</div>
-                      <h4 className="font-bold text-slate-800 uppercase text-sm">Save ZIP</h4>
-                      <p className="text-slate-500 text-sm font-medium leading-relaxed">Download your organized images in a single ZIP folder instantly for easy sharing.</p>
+                      <h4 className="font-bold text-slate-800 uppercase text-sm">Download Images</h4>
+                      <p className="text-slate-500 text-sm font-medium leading-relaxed">Download a JPG for a single converted page or a ZIP archive for multiple pages.</p>
                   </div>
               </div>
           </section>
 
           <section className="bg-white rounded-[2.5rem] p-8 md:p-12 border border-slate-100 shadow-sm text-center space-y-6">
-              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight">Secure Image Conversion</h2>
+              <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight">PDF Image Conversion</h2>
               <p className="text-slate-500 font-medium text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
-                PDF Machine ensures 100% private document handling. Your files are encrypted with SSL and wiped from our servers automatically after 60 minutes.
+                PDF Machine uses server-side Poppler processing to render PDF pages at 300 DPI. Temporary file cleanup is attempted after conversion. Avoid uploading confidential documents.
               </p>
           </section>
+
+          <section className="bg-white rounded-3xl p-8 md:p-12 border border-slate-100 shadow-sm space-y-6">
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
+              Frequently Asked Questions
+            </h2>
+            <div className="space-y-6 text-slate-600">
+
+              <div>
+                <h3 className="font-bold text-slate-900">How do I convert PDF to JPG?</h3>
+                <p className="mt-2 leading-relaxed">Select your PDF documents, click Convert to JPG, and download the resulting images.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900">What resolution does PDF Machine use?</h3>
+                <p className="mt-2 leading-relaxed">PDFMachine.pro renders PDF pages as JPG images at 300 DPI using Poppler.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900">Can I convert multiple PDFs at once?</h3>
+                <p className="mt-2 leading-relaxed">Yes. The web interface allows you to select up to 10 PDF documents.</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-slate-900">Why did I receive a ZIP file instead of a JPG?</h3>
+                <p className="mt-2 leading-relaxed">When conversion generates multiple images, PDF Machine packages them into a ZIP archive. A single image is returned as a JPG file.</p>
+              </div>
+
+            </div>
+          </section>
+
         </div>
       </div>
     </>
