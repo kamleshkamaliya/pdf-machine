@@ -84,7 +84,7 @@ test("Invalid client IP is rejected", async () => {
 test("Daily chat limit is enforced", async () => {
   const { limit, counters } = setup();
 
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     for (const key of counters.keys()) {
       if (key.startsWith("client:minute:")) {
         counters.delete(key);
