@@ -391,7 +391,7 @@ const handleSendMessage = async (e) => {
           <ShieldCheck size={64} className="mx-auto mb-6 text-green-400" />
           <h2 className="text-3xl font-extrabold mb-6">Document Processing and Privacy</h2>
           <p className="text-slate-300 text-lg leading-relaxed mb-8">
-            PDF text is temporarily processed on our server. Relevant text and questions are sent to Cloudflare Workers AI to generate answers. Avoid uploading confidential or sensitive documents. Free AI usage is subject to a shared daily limit.
+            PDF text is temporarily processed on our server. Relevant text and questions are sent to our supported AI service providers to generate answers. Avoid uploading confidential or sensitive documents. Free AI usage is subject to a shared daily limit.
           </p>
         </div>
       </section>
