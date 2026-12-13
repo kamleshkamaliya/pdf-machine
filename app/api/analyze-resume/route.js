@@ -4,8 +4,8 @@ import PDFParser from "pdf2json";
 
 import {
   generateAI,
-  CloudflareAIError,
-} from "../../../lib/cloudflare-ai.js";
+  AIRouterError,
+} from "../../../lib/ai-router.js";
 
 export const runtime = "nodejs";
 
@@ -72,7 +72,7 @@ function validateScore(value) {
     value < 0 ||
     value > 100
   ) {
-    throw new CloudflareAIError(
+    throw new AIRouterError(
       "AI returned an invalid score. Please try again.",
       502
     );
@@ -87,7 +87,7 @@ function validateText(value, maxLength = 500) {
     typeof value !== "string" ||
     !value.trim()
   ) {
-    throw new CloudflareAIError(
+    throw new AIRouterError(
       "AI returned an incomplete analysis.",
       502
     );
@@ -99,7 +99,7 @@ function validateText(value, maxLength = 500) {
 // Validate recommendation arrays
 function validateList(value) {
   if (!Array.isArray(value)) {
-    throw new CloudflareAIError(
+    throw new AIRouterError(
       "AI returned invalid recommendations.",
       502
     );
@@ -113,7 +113,7 @@ function validateList(value) {
 // Preserve the existing frontend response structure
 function validateAnalysis(data) {
   if (!data || !data.breakdown) {
-    throw new CloudflareAIError(
+    throw new AIRouterError(
       "AI returned an incomplete analysis.",
       502
     );
@@ -254,6 +254,7 @@ List missing evidence only when supported by the text.
       system,
       prompt,
       json: true,
+      validate: validateAnalysis,
       maxTokens: 512,
     });
 
@@ -262,7 +263,7 @@ List missing evidence only when supported by the text.
     try {
       parsed = JSON.parse(answer);
     } catch {
-      throw new CloudflareAIError(
+      throw new AIRouterError(
         "AI returned invalid JSON. Please try again.",
         502
       );
@@ -287,7 +288,7 @@ List missing evidence only when supported by the text.
 
   } catch (error) {
     // Preserve quota and service error messages
-    if (error instanceof CloudflareAIError) {
+    if (error instanceof AIRouterError) {
       return NextResponse.json(
         { error: error.message },
         { status: error.status }

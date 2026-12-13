@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 
 import {
   generateAI,
-  CloudflareAIError,
-} from "../../../../lib/cloudflare-ai.js";
+  AIRouterError,
+} from "../../../../lib/ai-router.js";
 
 export const runtime = "nodejs";
 
@@ -240,7 +240,7 @@ ${question.trim()}
     );
 
   } catch (error) {
-    if (error instanceof CloudflareAIError) {
+    if (error instanceof AIRouterError) {
       return NextResponse.json(
         { error: error.message },
         { status: error.status }
