@@ -10,7 +10,6 @@ const names = [
   "nvidia",
   "openrouter",
   "mistral",
-  "grok",
 ];
 
 const request = {
@@ -18,7 +17,7 @@ const request = {
   prompt: "Test request",
 };
 
-test("All five providers follow the correct priority", async () => {
+test("All four providers follow the correct priority", async () => {
   const attempts = [];
 
   const providers = names.map((name, index) => ({
@@ -27,7 +26,7 @@ test("All five providers follow the correct priority", async () => {
     generate: async () => {
       attempts.push(name);
 
-      if (index < 4) {
+      if (index < 3) {
         throw new AIRouterError("Quota exhausted", 429);
       }
 
@@ -41,7 +40,7 @@ test("All five providers follow the correct priority", async () => {
   assert.deepEqual(attempts, names);
 });
 
-test("All five exhausted providers return 503", async () => {
+test("All four exhausted providers return 503", async () => {
   const providers = names.map(name => ({
     name,
     enabled: true,
@@ -56,7 +55,7 @@ test("All five exhausted providers return 503", async () => {
     () => router(request),
     {
       status: 503,
-      message: "AI services are temporarily unavailable. Please try again in a few hours.",
+      message: "Our AI servers are currently busy. Please try again in a few hours. All other PDF tools are working normally.",
     }
   );
 });
