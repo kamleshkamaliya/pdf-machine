@@ -9,7 +9,6 @@ const names = [
   "google",
   "nvidia",
   "openrouter",
-  "mistral",
 ];
 
 const request = {
@@ -17,7 +16,7 @@ const request = {
   prompt: "Test request",
 };
 
-test("All four providers follow the correct priority", async () => {
+test("All three providers follow the correct priority", async () => {
   const attempts = [];
 
   const providers = names.map((name, index) => ({
@@ -26,7 +25,7 @@ test("All four providers follow the correct priority", async () => {
     generate: async () => {
       attempts.push(name);
 
-      if (index < 3) {
+      if (index < 2) {
         throw new AIRouterError("Quota exhausted", 429);
       }
 
@@ -40,7 +39,7 @@ test("All four providers follow the correct priority", async () => {
   assert.deepEqual(attempts, names);
 });
 
-test("All four exhausted providers return 503", async () => {
+test("All three exhausted providers return 503", async () => {
   const providers = names.map(name => ({
     name,
     enabled: true,
