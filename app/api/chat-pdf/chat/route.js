@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import {
   generateAI,
+  withAIUserLimit,
   AIRouterError,
 } from "../../../../lib/ai-router.js";
 
@@ -224,11 +225,11 @@ ${question.trim()}
 `.trim();
 
     // Generate an answer using the local AI engine
-    const answer = await generateAI({
+    const answer = await withAIUserLimit(req, "chat", () => generateAI({
       system,
       prompt,
       maxTokens: 256,
-    });
+    }));
 
     return NextResponse.json(
       { answer },

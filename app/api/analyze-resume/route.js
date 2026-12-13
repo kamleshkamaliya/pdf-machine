@@ -4,6 +4,7 @@ import PDFParser from "pdf2json";
 
 import {
   generateAI,
+  withAIUserLimit,
   AIRouterError,
 } from "../../../lib/ai-router.js";
 
@@ -250,13 +251,13 @@ List missing evidence only when supported by the text.
 `.trim();
 
     // Generate analysis through the shared AI service
-    const answer = await generateAI({
+    const answer = await withAIUserLimit(req, "resume", () => generateAI({
       system,
       prompt,
       json: true,
       validate: validateAnalysis,
       maxTokens: 512,
-    });
+    }));
 
     let parsed;
 
